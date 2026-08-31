@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard BULOG Toli-Toli</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4f8;color:#1a2433;font-size:14px}
+.header{background:#1a3a5c;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-logo{background:#f5c518;color:#1a3a5c;font-weight:700;font-size:13px;padding:6px 10px;border-radius:6px;letter-spacing:.5px}
+.header-title{font-size:15px;font-weight:500}
+.header-sub{font-size:12px;opacity:.75}
+.header-date{font-size:12px;opacity:.8;text-align:right}
+.header-actions{display:flex;gap:8px;align-items:center}
+.hbtn{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:7px 12px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hbtn:hover{background:rgba(255,255,255,.22)}
+.hbtn:disabled{opacity:.5;cursor:progress}
+.dropdown-wrap{position:relative;display:inline-block}
+.dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;background:#ffffff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:270px;overflow:hidden;z-index:1000}
+.dropdown-menu.open{display:block}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;color:#1a2433;font-size:13px;border-bottom:1px solid #eef0f3}
+.dropdown-item:last-child{border-bottom:none}
+.dropdown-item:hover{background:#f6f9fc}
+.dropdown-item i{color:#1565c0;font-size:15px;flex-shrink:0}
+.dropdown-item .dd-num{width:18px;height:18px;border-radius:50%;background:#eef2f7;color:#5a6a7a;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dropdown-item-all{background:#f6f9fc;font-weight:700}
+.dropdown-item-all:hover{background:#eef2f7}
+.nav{background:#1e4472;display:flex;gap:2px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-wrap{position:relative}
+.nav-fade{position:absolute;top:0;right:0;bottom:0;width:40px;background:linear-gradient(to right, rgba(30,68,114,0), rgba(20,45,77,1));pointer-events:none;transition:opacity .2s;display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.nav-fade i{color:rgba(255,255,255,.85);font-size:15px;animation:navHint 1.6s ease-in-out infinite}
+@keyframes navHint{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+.nav-btn{background:none;border:none;color:rgba(255,255,255,.65);padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav-btn.active{color:#f5c518;border-bottom-color:#f5c518}
+.nav-btn:hover{color:white}
+.main{padding:16px 20px;max-width:1200px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.section-title{font-size:12px;font-weight:500;color:#5a6a7a;text-transform:uppercase;letter-spacing:.8px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.card{background:white;border-radius:10px;padding:14px 16px;border-left:4px solid #1a3a5c}
+.card.green{border-left-color:#2e7d32}.card.amber{border-left-color:#e65100}.card.red{border-left-color:#c62828}.card.blue{border-left-color:#1565c0}.card.yellow{border-left-color:#f9a825}
+.card-label{font-size:11px;color:#7a8a9a;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.card-value{font-size:20px;font-weight:600;color:#1a2433;line-height:1.2}
+.card-unit{font-size:11px;color:#7a8a9a;margin-top:2px}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.badge-aman{background:#e8f5e9;color:#2e7d32}.badge-siaga{background:#fff3e0;color:#e65100}.badge-kritis{background:#ffebee;color:#c62828}
+.badge-done{background:#e8f5e9;color:#2e7d32}.badge-pso{background:#e3f2fd;color:#1565c0}.badge-kom{background:#f3e5f5;color:#6a1b9a}
+.table-wrap{background:white;border-radius:10px;overflow:hidden;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{background:#f7f9fc;text-align:left;padding:8px 12px;font-size:11px;color:#7a8a9a;font-weight:500;border-bottom:1px solid #eef0f3}
+td{padding:9px 12px;border-bottom:1px solid #f5f6f8;font-size:12px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f9fbfc}
+.prog-wrap{background:#eef0f3;border-radius:20px;height:7px;width:100%;min-width:60px}
+.prog-bar{height:7px;border-radius:20px}
+.prog-green{background:#43a047}.prog-amber{background:#ef6c00}.prog-blue{background:#1565c0}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.form-group label{font-size:11px;color:#7a8a9a}
+.form-group input,.form-group select{border:1px solid #dde1e7;border-radius:6px;padding:7px 10px;font-size:13px;color:#1a2433;background:white;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:#1a3a5c}
+.btn{background:#1a3a5c;color:white;border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#1e4472}
+.chart-wrap{background:white;border-radius:10px;padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.alert-info{background:#e3f2fd;color:#0d47a1}.alert-warn{background:#fff3e0;color:#bf360c}
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #f5f6f8}
+.log-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.log-dot-in{background:#43a047}.log-dot-out{background:#e53935}
+.log-text{font-size:13px;line-height:1.5;flex:1}
+.log-time{font-size:11px;color:#9aabb8;white-space:nowrap}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.filter-bar select,.filter-bar input{border:1px solid #dde1e7;border-radius:6px;padding:6px 10px;font-size:12px;color:#1a2433;background:white;outline:none}
+.filter-bar input{min-width:180px}
+.summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.summary-card{background:white;border-radius:10px;padding:12px 16px;text-align:center}
+.summary-card .val{font-size:18px;font-weight:600;color:#1a2433}
+.summary-card .lbl{font-size:11px;color:#7a8a9a;margin-top:2px}
+.tbl-scroll{overflow-x:auto}
+.map-wrap{height:440px;border-radius:10px;overflow:hidden;margin-bottom:16px;background:#e9edf1}
+.map-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:#5a6a7a;margin-bottom:16px}
+.map-legend-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.badge-pending{background:#eef0f3;color:#5a6a7a}
+.subtab-title{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
+.subtab-title h3{font-size:15px;font-weight:700;color:#1a3a5c;margin:0}
+</style>
+</head>
+<body>
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Dashboard Monitoring Stok dan Distribusi BULOG Kantor Cabang Toli-Toli</h2>
+
+<div class="header" id="captureHeader">
+  <div class="header-left">
+    <div class="header-logo">BULOG</div>
+    <div>
+      <div class="header-title">Monitoring Stok & Distribusi</div>
+      <div class="header-sub">Kantor Cabang Toli-Toli — Kanwil Sulteng</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="dropdown-wrap" id="jpgDropdownWrap">
+      <button class="hbtn" id="btnJPG" onclick="toggleJPGMenu(event)"><i class="ti ti-camera" aria-hidden="true"></i> Unduh JPG <i class="ti ti-chevron-down" aria-hidden="true" style="font-size:11px"></i></button>
+      <div class="dropdown-menu" id="jpgDropdownMenu"></div>
+    </div>
+    <button class="hbtn" id="btnPPT" onclick="downloadPPT()"><i class="ti ti-presentation" aria-hidden="true"></i> Unduh PPT</button>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="nav-wrap">
+<div class="nav" id="mainNav">
+  <button class="nav-btn active" onclick="showPage('overview',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Overview</button>
+  <button class="nav-btn" onclick="showPage('stok',this)"><i class="ti ti-package" aria-hidden="true"></i> Stok</button>
+  <button class="nav-btn" onclick="showPage('distribusi',this)"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Bantuan Pangan</button>
+  <button class="nav-btn" onclick="showPage('sphp',this)"><i class="ti ti-building-store" aria-hidden="true"></i> SPHP</button>
+  <button class="nav-btn" onclick="showPage('pengadaan',this)"><i class="ti ti-shopping-cart" aria-hidden="true"></i> Pengadaan</button>
+</div>
+<div class="nav-fade" id="navFade"><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
+</div>
+
+<div class="main" id="captureMain">
+
+<!-- OVERVIEW -->
+<div id="overview" class="page active">
+  <div class="alert alert-info"><i class="ti ti-info-circle" aria-hidden="true"></i> Data diperbarui: <strong id="lastUpdate"></strong> &nbsp;·&nbsp; Periode aktif: 2026</div>
+  <div class="section-title">Ringkasan Stok Komoditas</div>
+  <div class="cards">
+    <div class="card green"><div class="card-label"><i class="ti ti-grain" aria-hidden="true"></i> Beras Medium</div><div class="card-value">3.576.512</div><div class="card-unit">kg</div></div>
+    <div class="card blue"><div class="card-label"><i class="ti ti-grain" aria-hidden="true"></i> Beras Premium</div><div class="card-value">2.390</div><div class="card-unit">kg</div></div>
+    <div class="card yellow"><div class="card-label"><i class="ti ti-plant-2" aria-hidden="true"></i> Jagung</div><div class="card-value">229.560</div><div class="card-unit">kg</div></div>
+    <div class="card amber"><div class="card-label"><i class="ti ti-bottle" aria-hidden="true"></i> Minyak Goreng</div><div class="card-value">14.999</div><div class="card-unit">liter</div></div>
+  </div>
+  <div class="section-title">Kuantum Pengadaan per Komoditi</div>
+  <div class="cards" id="ov-komoditi-list"></div>
+  <div class="grid2">
+    <div>
+      <div class="section-title">Realisasi Distribusi per Kabupaten</div>
+      <div class="chart-wrap"><canvas id="chartBantuan" role="img" aria-label="Bar chart realisasi distribusi per kabupaten">Data distribusi per kabupaten.</canvas></div>
+    </div>
+    <div>
+      <div class="section-title">Volume Pengadaan per Pemasok (Kg)</div>
+      <div class="chart-wrap"><canvas id="chartPemasok" role="img" aria-label="Bar chart volume pengadaan per pemasok">Volume pengadaan per pemasok.</canvas></div>
+    </div>
+  </div>
+  <div class="section-title">Realisasi Distribusi per Program (2026, Kg)</div>
+  <div class="table-wrap" id="ov-jenis-list" style="padding:8px 22px"></div>
+</div>
+
+<!-- STOK -->
+<div id="stok" class="page">
+  <div class="alert alert-info"><i class="ti ti-info-circle" aria-hidden="true"></i> Posisi stok berdasarkan snapshot Power BI terakhir. Kolom stok awal/masuk/keluar periodik belum tersedia dari sumber data ini.</div>
+  <div class="section-title">Posisi Stok Terkini</div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Komoditas</th><th>Stok Saat Ini</th><th>Satuan</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Beras Medium</strong></td><td><strong id="stok-beras-medium">3.576.512</strong></td><td>Kg</td></tr>
+      <tr><td><strong>Beras Premium</strong></td><td><strong id="stok-beras-premium">2.390</strong></td><td>Kg</td></tr>
+      <tr><td><strong>Jagung</strong></td><td><strong id="stok-jagung">229.560</strong></td><td>Kg</td></tr>
+      <tr><td><strong>Minyak Goreng</strong></td><td><strong id="stok-minyak-goreng">14.999</strong></td><td>liter</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="section-title" style="margin-top:16px">Stok per Gudang (Kg)</div>
+  <div class="table-wrap tbl-scroll">
+    <table><thead><tr><th>Gudang</th><th>Beras Medium</th><th>Beras Premium</th><th>Jagung</th><th>Minyak Goreng</th><th>Total</th></tr></thead>
+    <tbody id="stok-gudang-tbody"></tbody>
+    <tfoot id="stok-gudang-tfoot" style="background:#f7f9fc"></tfoot></table>
+  </div>
+</div>
+
+<!-- DISTRIBUSI (Bantuan Pangan) -->
+<div id="distribusi" class="page">
+  <div class="alert alert-info"><i class="ti ti-info-circle" aria-hidden="true"></i> Bantuan Pangan disalurkan dalam 2 tahap. Peta menunjukkan sebaran per kecamatan di Kab. Toli-Toli &amp; Kab. Buol (koordinat perkiraan untuk gambaran wilayah).</div>
+
+  <div class="subtab-title"><i class="ti ti-1-circle" style="font-size:20px;color:#1a3a5c" aria-hidden="true"></i><h3>Bantuan Pangan Tahap 1 (Alokasi Februari-Maret 2026) — Pagu vs Realisasi</h3></div>
+  <div class="summary-row" id="banpang-summary"></div>
+  <div class="map-wrap" id="map-tahap1"></div>
+  <div class="map-legend">
+    <span><span class="map-legend-dot" style="background:#2e7d32"></span><strong>100% tersalur (tuntas)</strong></span>
+    <span><span class="map-legend-dot" style="background:#e65100"></span>80–99,9% — belum tuntas</span>
+    <span><span class="map-legend-dot" style="background:#c62828"></span>&lt;80% — perlu perhatian</span>
+    <span style="color:#9aabb8">· warna wilayah = capaian realisasi beras</span>
+  </div>
+  <div class="filter-bar">
+    <select id="f-banpang-kab" onchange="filterBanpang()"><option value="">Semua Kabupaten</option><option value="Buol">Buol</option><option value="Toli Toli">Toli Toli</option></select>
+    <select id="f-banpang-status" onchange="filterBanpang()">
+      <option value="">Semua Status</option>
+      <option value="tuntas">100% Tuntas</option>
+      <option value="belum">80–99,9% Belum Tuntas</option>
+      <option value="perhatian">&lt;80% Perlu Perhatian</option>
+    </select>
+    <input type="text" id="f-banpang-search" placeholder="Cari nama kecamatan..." oninput="filterBanpang()">
+  </div>
+  <div class="table-wrap tbl-scroll">
+    <table><thead><tr><th>Kabupaten</th><th>Kecamatan</th><th>Pagu Beras (Kg)</th><th>Diterima Beras (Kg)</th><th>% Beras</th><th>Pagu Migor (Ltr)</th><th>Diterima Migor (Ltr)</th><th>% Migor</th></tr></thead>
+    <tbody id="banpang-tbody"></tbody>
+    <tfoot id="banpang-tfoot" style="background:#f7f9fc"></tfoot>
+  </table></div>
+
+  <div class="subtab-title"><i class="ti ti-2-circle" style="font-size:20px;color:#1a3a5c" aria-hidden="true"></i><h3>Bantuan Pangan Tahap 2 (Alokasi Juli-September 2026) — Status Alokasi</h3></div>
+  <div class="alert alert-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Tahap 2 masih pada status pagu/alokasi — realisasi penyaluran belum berjalan (0%).</div>
+  <div class="summary-row" id="tahap2-summary"></div>
+  <div class="map-wrap" id="map-tahap2"></div>
+  <div class="map-legend">
+    <span><span class="map-legend-dot" style="background:#9aabb8"></span>Pagu dialokasikan, belum tersalur</span>
+    <span style="color:#9aabb8">· seluruh 21 kecamatan berstatus sama</span>
+  </div>
+  <div class="filter-bar">
+    <select id="f-tahap2-kab" onchange="filterTahap2()"><option value="">Semua Kabupaten</option><option value="Buol">Buol</option><option value="Toli Toli">Toli Toli</option></select>
+    <input type="text" id="f-tahap2-search" placeholder="Cari nama kecamatan..." oninput="filterTahap2()">
+  </div>
+  <div class="table-wrap tbl-scroll">
+    <table><thead><tr><th>Kabupaten</th><th>Kecamatan</th><th>Jumlah PBP</th><th>Pagu Beras (Kg)</th><th>Diterima PBP</th><th>Realisasi Beras (Kg)</th><th>Status</th></tr></thead>
+    <tbody id="tahap2-tbody"></tbody>
+    <tfoot id="tahap2-tfoot" style="background:#f7f9fc"></tfoot>
+  </table></div>
+</div>
+
+<!-- SPHP -->
+<div id="sphp" class="page">
+  <div class="alert alert-info"><i class="ti ti-info-circle" aria-hidden="true"></i> Penyaluran SPHP melalui RPK, Pengecer di Pasar Rakyat, dan Instansi Pelaksana GPM. Granularitas kecamatan &amp; data pagu belum tersedia dari sumber Power BI ini — ditampilkan per Kabupaten &amp; Saluran Penjualan.</div>
+  <div class="summary-row" id="sphp-summary"></div>
+  <div class="section-title">Realisasi per Kabupaten & Saluran Penjualan (2026)</div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Kabupaten</th><th>Saluran Penjualan</th><th>Realisasi (Kg)</th><th>Jumlah Transaksi</th></tr></thead>
+    <tbody id="sphp-tbody"></tbody>
+    <tfoot id="sphp-tfoot" style="background:#f7f9fc"></tfoot>
+  </table></div>
+  <div class="section-title" style="margin-top:16px">10 Outlet Penyaluran Terbesar</div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Nama Outlet</th><th>Kabupaten</th><th>Saluran</th><th>Realisasi (Kg)</th></tr></thead>
+    <tbody id="sphp-outlet-tbody"></tbody>
+  </table></div>
+</div>
+
+<!-- PENGADAAN -->
+<div id="pengadaan" class="page">
+  <div class="summary-row" id="pg-summary"></div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="chart-wrap">
+      <div class="section-title">Volume per Gudang (Kg)</div>
+      <div style="height:200px"><canvas id="chartGudang" role="img" aria-label="Bar chart volume pengadaan per gudang">Volume pengadaan per gudang.</canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <div class="section-title">Volume per Komoditi</div>
+      <div style="height:200px"><canvas id="chartKomoditi" role="img" aria-label="Pie chart volume per komoditi">Volume per komoditi.</canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title">Rekap per Pemasok</div>
+  <div class="filter-bar">
+    <input type="text" id="f-pemasok-search" placeholder="Cari nama pemasok..." oninput="filterPemasok()">
+  </div>
+  <div class="table-wrap" style="margin-bottom:16px">
+    <table><thead><tr><th>ID Pemasok</th><th>Nama Pemasok</th><th>Gudang</th><th>Komoditi</th><th>Jumlah PO</th><th>Volume (Kg)</th><th>Nominal (Rp)</th><th>Jenis</th></tr></thead>
+    <tbody id="pg-pemasok-tbody"></tbody></table>
+  </div>
+
+  <div class="section-title">Detail Transaksi Pengadaan</div>
+  <div class="filter-bar">
+    <select id="f-gudang" onchange="filterPO()"><option value="">Semua Gudang</option></select>
+    <select id="f-komoditi" onchange="filterPO()"><option value="">Semua Komoditi</option></select>
+    <select id="f-jenis" onchange="filterPO()"><option value="">Semua Jenis</option><option value="PSO">PSO</option><option value="Komersil">Komersil</option></select>
+    <input type="text" id="f-search" placeholder="Cari nama pemasok / nomor PO..." oninput="filterPO()">
+  </div>
+  <div class="table-wrap tbl-scroll">
+    <table><thead><tr><th>Tgl PO</th><th>Nomor PO</th><th>Pemasok</th><th>Gudang</th><th>Komoditi</th><th>Volume (Kg)</th><th>Harga/Kg</th><th>Nominal (Rp)</th><th>Jenis</th><th>Status</th></tr></thead>
+    <tbody id="pg-tbody"></tbody></table>
+  </div>
+  <div id="pg-pagination" style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"></div>
+</div>
+
+</div><!-- end main -->
+
+<!-- ==== EXPORT LIBRARIES (client-side, no server needed) ==== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+<script>
+// ---- HEADER DATE ----
+const now = new Date();
+document.getElementById('headerDate').innerHTML = now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'<br>'+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('lastUpdate').textContent = now.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+
+// ---- NAV ----
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'nearest'});
+}
+
+// ---- Indikator fade untuk nav yang bisa di-scroll (mobile) ----
+function updateNavFade(){
+  const nav = document.getElementById('mainNav');
+  const fade = document.getElementById('navFade');
+  if(!nav || !fade) return;
+  const atEnd = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2;
+  fade.style.opacity = (nav.scrollWidth > nav.clientWidth && !atEnd) ? '1' : '0';
+}
+window.addEventListener('load', updateNavFade);
+window.addEventListener('resize', updateNavFade);
+document.getElementById('mainNav') && document.getElementById('mainNav').addEventListener('scroll', updateNavFade);
+updateNavFade();
+
+// ---- PENGADAAN DATA ----
+const poData = [
+  {tgl:'28/01/2026',po:'PO/23/01/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'28/01/2026',po:'PO/23/01/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:-58240000,jenis:'PSO',status:'done'},
+  {tgl:'28/01/2026',po:'PO/24/01/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'30/01/2026',po:'PO/37/01/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'03/02/2026',po:'PO/42/02/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9030,harga:6400,nominal:57792000,jenis:'PSO',status:'done'},
+  {tgl:'06/02/2026',po:'PO/46/02/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'13/02/2026',po:'PO/63/02/2026/19030',idPemasok:'164492',pemasok:'CV. RIZKY HASNAH',gudang:'NALU',komoditi:'BERAS PREMIUM',vol:750,harga:14500,nominal:10875000,jenis:'Komersil',status:'done'},
+  {tgl:'13/02/2026',po:'PO/66/02/2026/19030',idPemasok:'502328',pemasok:'CV. GARINDO',gudang:'NALU',komoditi:'TEPUNG TERIGU',vol:1000,harga:9727,nominal:9727300,jenis:'Komersil',status:'done'},
+  {tgl:'16/02/2026',po:'PO/67/02/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'19/02/2026',po:'PO/74/02/2026/19030',idPemasok:'503702',pemasok:'TOKO UMI',gudang:'NALU',komoditi:'MINYAK GORENG',vol:250,harga:17850,nominal:4462500,jenis:'Komersil',status:'done'},
+  {tgl:'20/02/2026',po:'PO/76/02/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'03/03/2026',po:'PO/97/03/2026/19030',idPemasok:'164492',pemasok:'CV. RIZKY HASNAH',gudang:'NALU',komoditi:'BERAS PREMIUM',vol:7500,harga:14500,nominal:108750000,jenis:'Komersil',status:'done'},
+  {tgl:'05/03/2026',po:'PO/98/03/2026/19030',idPemasok:'503702',pemasok:'TOKO UMI',gudang:'NALU',komoditi:'KOMODITAS LAIN',vol:75,harga:106300,nominal:7972500,jenis:'Komersil',status:'done'},
+  {tgl:'08/03/2026',po:'PO/96/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:16870,harga:6400,nominal:107968000,jenis:'PSO',status:'done'},
+  {tgl:'08/03/2026',po:'PO/115/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:12600,harga:12000,nominal:151200000,jenis:'PSO',status:'done'},
+  {tgl:'09/03/2026',po:'PO/116/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'11/03/2026',po:'PO/123/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:3850,harga:12000,nominal:46200000,jenis:'PSO',status:'done'},
+  {tgl:'11/03/2026',po:'PO/127/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'13/03/2026',po:'PO/130/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:5400,harga:12000,nominal:64800000,jenis:'PSO',status:'done'},
+  {tgl:'16/03/2026',po:'PO/132/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:16800,harga:6400,nominal:107520000,jenis:'PSO',status:'done'},
+  {tgl:'16/03/2026',po:'PO/133/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:7000,harga:6400,nominal:44800000,jenis:'PSO',status:'done'},
+  {tgl:'17/03/2026',po:'PO/135/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'18/03/2026',po:'PO/146/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:6300,harga:6400,nominal:40320000,jenis:'PSO',status:'done'},
+  {tgl:'25/03/2026',po:'PO/147/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'25/03/2026',po:'PO/148/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:15050,harga:12000,nominal:180600000,jenis:'PSO',status:'done'},
+  {tgl:'27/03/2026',po:'PO/149/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:9000,harga:12000,nominal:108000000,jenis:'PSO',status:'done'},
+  {tgl:'28/03/2026',po:'PO/150/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:16800,harga:6400,nominal:107520000,jenis:'PSO',status:'done'},
+  {tgl:'29/03/2026',po:'PO/151/03/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'29/03/2026',po:'PO/152/03/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:9000,harga:12000,nominal:108000000,jenis:'PSO',status:'done'},
+  {tgl:'31/03/2026',po:'PO/160/03/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:16500,harga:12000,nominal:198000000,jenis:'PSO',status:'done'},
+  {tgl:'01/04/2026',po:'PO/168/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:2550,harga:12000,nominal:30600000,jenis:'PSO',status:'done'},
+  {tgl:'01/04/2026',po:'PO/169/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:16200,harga:12000,nominal:194400000,jenis:'PSO',status:'done'},
+  {tgl:'02/04/2026',po:'PO/172/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:4500,harga:12000,nominal:54000000,jenis:'PSO',status:'done'},
+  {tgl:'02/04/2026',po:'PO/176/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5000,harga:12000,nominal:60000000,jenis:'PSO',status:'done'},
+  {tgl:'03/04/2026',po:'PO/177/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:3100,harga:12000,nominal:37200000,jenis:'PSO',status:'done'},
+  {tgl:'03/04/2026',po:'PO/178/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:9150,harga:12000,nominal:109800000,jenis:'PSO',status:'done'},
+  {tgl:'04/04/2026',po:'PO/179/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:11000,harga:12000,nominal:132000000,jenis:'PSO',status:'done'},
+  {tgl:'05/04/2026',po:'PO/180/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:12100,harga:12000,nominal:145200000,jenis:'PSO',status:'done'},
+  {tgl:'05/04/2026',po:'PO/181/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:16200,harga:12000,nominal:194400000,jenis:'PSO',status:'done'},
+  {tgl:'05/04/2026',po:'PO/182/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:18400,harga:12000,nominal:220800000,jenis:'PSO',status:'done'},
+  {tgl:'06/04/2026',po:'PO/183/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:9000,harga:12000,nominal:108000000,jenis:'PSO',status:'done'},
+  {tgl:'06/04/2026',po:'PO/184/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:12000,harga:12000,nominal:144000000,jenis:'PSO',status:'done'},
+  {tgl:'07/04/2026',po:'PO/185/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:7200,harga:12000,nominal:86400000,jenis:'PSO',status:'done'},
+  {tgl:'07/04/2026',po:'PO/186/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:15000,harga:12000,nominal:180000000,jenis:'PSO',status:'done'},
+  {tgl:'08/04/2026',po:'PO/187/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:12000,harga:12000,nominal:144000000,jenis:'PSO',status:'done'},
+  {tgl:'09/04/2026',po:'PO/188/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:10000,harga:12000,nominal:120000000,jenis:'PSO',status:'done'},
+  {tgl:'10/04/2026',po:'PO/189/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:7300,harga:12000,nominal:87600000,jenis:'PSO',status:'done'},
+  {tgl:'11/04/2026',po:'PO/215/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5000,harga:12000,nominal:60000000,jenis:'PSO',status:'done'},
+  {tgl:'12/04/2026',po:'PO/216/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:10000,harga:12000,nominal:120000000,jenis:'PSO',status:'done'},
+  {tgl:'13/04/2026',po:'PO/219/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5200,harga:12000,nominal:62400000,jenis:'PSO',status:'done'},
+  {tgl:'14/04/2026',po:'PO/227/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:15000,harga:12000,nominal:180000000,jenis:'PSO',status:'done'},
+  {tgl:'14/04/2026',po:'PO/228/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:17000,harga:12000,nominal:204000000,jenis:'PSO',status:'done'},
+  {tgl:'15/04/2026',po:'PO/229/04/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'NALU',komoditi:'JAGUNG PAKAN TERNAK',vol:17080,harga:6400,nominal:109312000,jenis:'PSO',status:'done'},
+  {tgl:'15/04/2026',po:'PO/231/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:7500,harga:12000,nominal:90000000,jenis:'PSO',status:'done'},
+  {tgl:'15/04/2026',po:'PO/232/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:10000,harga:12000,nominal:120000000,jenis:'PSO',status:'done'},
+  {tgl:'16/04/2026',po:'PO/233/04/2026/19030',idPemasok:'517133',pemasok:'HUSEN PATONGAI AHMAD',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:2000,harga:12000,nominal:24000000,jenis:'PSO',status:'done'},
+  {tgl:'16/04/2026',po:'PO/234/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:14000,harga:12000,nominal:168000000,jenis:'PSO',status:'done'},
+  {tgl:'17/04/2026',po:'PO/236/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:12800,harga:12000,nominal:153600000,jenis:'PSO',status:'done'},
+  {tgl:'18/04/2026',po:'PO/237/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:9600,harga:12000,nominal:115200000,jenis:'PSO',status:'done'},
+  {tgl:'18/04/2026',po:'PO/238/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:13150,harga:12000,nominal:157800000,jenis:'PSO',status:'done'},
+  {tgl:'19/04/2026',po:'PO/239/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:17200,harga:12000,nominal:206400000,jenis:'PSO',status:'done'},
+  {tgl:'19/04/2026',po:'PO/240/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:30000,harga:12000,nominal:360000000,jenis:'PSO',status:'done'},
+  {tgl:'19/04/2026',po:'PO/240/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:30000,harga:12000,nominal:-360000000,jenis:'PSO',status:'done'},
+  {tgl:'19/04/2026',po:'PO/241/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:15000,harga:12000,nominal:180000000,jenis:'PSO',status:'done'},
+  {tgl:'20/04/2026',po:'PO/242/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:14000,harga:12000,nominal:168000000,jenis:'PSO',status:'done'},
+  {tgl:'21/04/2026',po:'PO/243/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:81300,harga:12000,nominal:975600000,jenis:'PSO',status:'done'},
+  {tgl:'21/04/2026',po:'PO/244/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:5000,harga:12000,nominal:60000000,jenis:'PSO',status:'done'},
+  {tgl:'21/04/2026',po:'PO/245/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:27600,harga:12000,nominal:331200000,jenis:'PSO',status:'done'},
+  {tgl:'21/04/2026',po:'PO/246/04/2026/19030',idPemasok:'428948',pemasok:'MOH. DAFRI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:3150,harga:12000,nominal:37800000,jenis:'PSO',status:'done'},
+  {tgl:'21/04/2026',po:'PO/247/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:13000,harga:12000,nominal:156000000,jenis:'PSO',status:'done'},
+  {tgl:'22/04/2026',po:'PO/253/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:20850,harga:12000,nominal:250200000,jenis:'PSO',status:'done'},
+  {tgl:'22/04/2026',po:'PO/254/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:6850,harga:12000,nominal:82200000,jenis:'PSO',status:'done'},
+  {tgl:'22/04/2026',po:'PO/255/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:1950,harga:12000,nominal:23400000,jenis:'PSO',status:'done'},
+  {tgl:'22/04/2026',po:'PO/256/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:13000,harga:12000,nominal:156000000,jenis:'PSO',status:'done'},
+  {tgl:'22/04/2026',po:'PO/257/04/2026/19030',idPemasok:'518510',pemasok:'GILINGAN PADI WAHYU',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:5000,harga:12000,nominal:60000000,jenis:'PSO',status:'done'},
+  {tgl:'23/04/2026',po:'PO/259/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:29200,harga:12000,nominal:350400000,jenis:'PSO',status:'done'},
+  {tgl:'23/04/2026',po:'PO/260/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:5150,harga:12000,nominal:61800000,jenis:'PSO',status:'done'},
+  {tgl:'23/04/2026',po:'PO/261/04/2026/19030',idPemasok:'428948',pemasok:'MOH. DAFRI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:2000,harga:12000,nominal:24000000,jenis:'PSO',status:'done'},
+  {tgl:'23/04/2026',po:'PO/264/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:10000,harga:12000,nominal:120000000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/265/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:16350,harga:12000,nominal:196200000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/266/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:33800,harga:12000,nominal:405600000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/267/04/2026/19030',idPemasok:'428948',pemasok:'MOH. DAFRI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:8000,harga:12000,nominal:96000000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/268/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:2050,harga:12000,nominal:24600000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/269/04/2026/19030',idPemasok:'518510',pemasok:'GILINGAN PADI WAHYU',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:4550,harga:12000,nominal:54600000,jenis:'PSO',status:'done'},
+  {tgl:'24/04/2026',po:'PO/270/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5000,harga:12000,nominal:60000000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/271/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:26250,harga:12000,nominal:315000000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/272/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:27750,harga:12000,nominal:333000000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/273/04/2026/19030',idPemasok:'428948',pemasok:'MOH. DAFRI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:3450,harga:12000,nominal:41400000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/274/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:4300,harga:12000,nominal:51600000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/275/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:10000,harga:12000,nominal:120000000,jenis:'PSO',status:'done'},
+  {tgl:'25/04/2026',po:'PO/276/04/2026/19030',idPemasok:'430530',pemasok:'CAHAYA AMANAH TANI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:2350,harga:12000,nominal:28200000,jenis:'PSO',status:'done'},
+  {tgl:'26/04/2026',po:'PO/277/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:12000,harga:12000,nominal:144000000,jenis:'PSO',status:'done'},
+  {tgl:'26/04/2026',po:'PO/278/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:7500,harga:12000,nominal:90000000,jenis:'PSO',status:'done'},
+  {tgl:'26/04/2026',po:'PO/279/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:28200,harga:12000,nominal:338400000,jenis:'PSO',status:'done'},
+  {tgl:'26/04/2026',po:'PO/280/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:21850,harga:12000,nominal:262200000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/281/04/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:31430,harga:6400,nominal:201152000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/282/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:27550,harga:12000,nominal:-330600000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/282/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:27550,harga:12000,nominal:330600000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/283/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:1300,harga:12000,nominal:15600000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/284/04/2026/19030',idPemasok:'426520',pemasok:'LISWAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:8000,harga:12000,nominal:96000000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/285/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:4500,harga:12000,nominal:54000000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/286/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:27550,harga:12000,nominal:330600000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/287/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:6000,harga:12000,nominal:72000000,jenis:'PSO',status:'done'},
+  {tgl:'27/04/2026',po:'PO/289/04/2026/19030',idPemasok:'430530',pemasok:'CAHAYA AMANAH TANI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:4500,harga:12000,nominal:54000000,jenis:'PSO',status:'done'},
+  {tgl:'28/04/2026',po:'PO/290/04/2026/19030',idPemasok:'422583',pemasok:'GILINGAN PADI TUNAS CAHAYA LAKATAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:8000,harga:12000,nominal:96000000,jenis:'PSO',status:'done'},
+  {tgl:'28/04/2026',po:'PO/291/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:11150,harga:12000,nominal:133800000,jenis:'PSO',status:'done'},
+  {tgl:'28/04/2026',po:'PO/292/04/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9030,harga:6400,nominal:57792000,jenis:'PSO',status:'done'},
+  {tgl:'28/04/2026',po:'PO/293/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:6750,harga:12000,nominal:81000000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/305/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:21000,harga:12000,nominal:252000000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/306/04/2026/19030',idPemasok:'434728',pemasok:'RUSTAM RAHMAN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:550,harga:12000,nominal:6600000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/307/04/2026/19030',idPemasok:'428948',pemasok:'MOH. DAFRI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:3500,harga:12000,nominal:42000000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/308/04/2026/19030',idPemasok:'520006',pemasok:'PETANI NUR ALAM',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:9400,harga:12000,nominal:112800000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/309/04/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5300,harga:12000,nominal:63600000,jenis:'PSO',status:'done'},
+  {tgl:'29/04/2026',po:'PO/310/04/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8400,harga:6400,nominal:53760000,jenis:'PSO',status:'done'},
+  {tgl:'30/04/2026',po:'PO/319/04/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:6600,harga:12000,nominal:79200000,jenis:'PSO',status:'done'},
+  {tgl:'30/04/2026',po:'PO/320/04/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:5650,harga:12000,nominal:67800000,jenis:'PSO',status:'done'},
+  {tgl:'30/04/2026',po:'PO/323/04/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'01/05/2026',po:'PO/324/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:4650,harga:12000,nominal:55800000,jenis:'PSO',status:'done'},
+  {tgl:'01/05/2026',po:'PO/325/05/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:3000,harga:12000,nominal:36000000,jenis:'PSO',status:'done'},
+  {tgl:'01/05/2026',po:'PO/326/05/2026/19030',idPemasok:'518424',pemasok:'GILINGAN PADI ZAHLIN',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:2950,harga:12000,nominal:35400000,jenis:'PSO',status:'done'},
+  {tgl:'02/05/2026',po:'PO/327/05/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:14100,harga:12000,nominal:169200000,jenis:'PSO',status:'done'},
+  {tgl:'02/05/2026',po:'PO/328/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'KALANGKANGAN',komoditi:'BERAS MEDIUM',vol:2350,harga:12000,nominal:28200000,jenis:'PSO',status:'done'},
+  {tgl:'03/05/2026',po:'PO/329/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:9300,harga:12000,nominal:111600000,jenis:'PSO',status:'done'},
+  {tgl:'03/05/2026',po:'PO/330/05/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:4300,harga:12000,nominal:51600000,jenis:'PSO',status:'done'},
+  {tgl:'04/05/2026',po:'PO/331/05/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:9550,harga:12000,nominal:114600000,jenis:'PSO',status:'done'},
+  {tgl:'04/05/2026',po:'PO/332/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'04/05/2026',po:'PO/333/05/2026/19030',idPemasok:'399399',pemasok:'ISWANTO',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:8750,harga:12000,nominal:105000000,jenis:'PSO',status:'done'},
+  {tgl:'05/05/2026',po:'PO/336/05/2026/19030',idPemasok:'520006',pemasok:'PETANI NUR ALAM',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:2250,harga:12000,nominal:27000000,jenis:'PSO',status:'done'},
+  {tgl:'05/05/2026',po:'PO/337/05/2026/19030',idPemasok:'518510',pemasok:'GILINGAN PADI WAHYU',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:3100,harga:12000,nominal:37200000,jenis:'PSO',status:'done'},
+  {tgl:'05/05/2026',po:'PO/338/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:10100,harga:12000,nominal:121200000,jenis:'PSO',status:'done'},
+  {tgl:'05/05/2026',po:'PO/341/05/2026/19030',idPemasok:'427524',pemasok:'MA\'RUF HAR',gudang:'BANGKIR',komoditi:'BERAS MEDIUM',vol:9800,harga:12000,nominal:117600000,jenis:'PSO',status:'done'},
+  {tgl:'06/05/2026',po:'PO/342/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:4650,harga:12000,nominal:55800000,jenis:'PSO',status:'done'},
+  {tgl:'06/05/2026',po:'PO/343/05/2026/19030',idPemasok:'518510',pemasok:'GILINGAN PADI WAHYU',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:4450,harga:12000,nominal:53400000,jenis:'PSO',status:'done'},
+  {tgl:'06/05/2026',po:'PO/344/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9590,harga:6400,nominal:61376000,jenis:'PSO',status:'done'},
+  {tgl:'06/05/2026',po:'PO/344/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9590,harga:6400,nominal:-61376000,jenis:'PSO',status:'done'},
+  {tgl:'06/05/2026',po:'PO/346/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9590,harga:6400,nominal:61376000,jenis:'PSO',status:'done'},
+  {tgl:'07/05/2026',po:'PO/355/05/2026/19030',idPemasok:'430402',pemasok:'GILINGAN PADI KARYA KONSASI',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:3750,harga:12000,nominal:45000000,jenis:'PSO',status:'done'},
+  {tgl:'07/05/2026',po:'PO/356/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'11/05/2026',po:'PO/367/05/2026/19030',idPemasok:'520006',pemasok:'PETANI NUR ALAM',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:4700,harga:12000,nominal:56400000,jenis:'PSO',status:'done'},
+  {tgl:'18/05/2026',po:'PO/378/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:35630,harga:6400,nominal:228032000,jenis:'PSO',status:'done'},
+  {tgl:'18/05/2026',po:'PO/379/05/2026/19030',idPemasok:'520006',pemasok:'PETANI NUR ALAM',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:12250,harga:12000,nominal:147000000,jenis:'PSO',status:'done'},
+  {tgl:'20/05/2026',po:'PO/395/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'20/05/2026',po:'PO/396/05/2026/19030',idPemasok:'519831',pemasok:'PETANI BURHANUDDIN',gudang:'NALU',komoditi:'BERAS MEDIUM',vol:5500,harga:12000,nominal:66000000,jenis:'PSO',status:'done'},
+  {tgl:'26/05/2026',po:'PO/412/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:8960,harga:6400,nominal:57344000,jenis:'PSO',status:'done'},
+  {tgl:'27/05/2026',po:'PO/413/05/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'05/06/2026',po:'PO/424/06/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'15/06/2026',po:'PO/450/06/2026/19030',idPemasok:'484989',pemasok:'JUPRI N. MALONGI',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'24/06/2026',po:'PO/493/06/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'13/07/2026',po:'PO/565/07/2026/19030',idPemasok:'529978',pemasok:'TOKO IHSAN',gudang:'NALU',komoditi:'TELUR',vol:50,harga:26500,nominal:1325000,jenis:'Komersil',status:'done'},
+  {tgl:'15/07/2026',po:'PO/574/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'16/07/2026',po:'PO/575/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9310,harga:6400,nominal:59584000,jenis:'PSO',status:'done'},
+  {tgl:'20/07/2026',po:'PO/578/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'21/07/2026',po:'PO/584/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9100,harga:6400,nominal:58240000,jenis:'PSO',status:'done'},
+  {tgl:'23/07/2026',po:'PO/588/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9450,harga:6400,nominal:60480000,jenis:'PSO',status:'done'},
+  {tgl:'28/07/2026',po:'PO/595/07/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9450,harga:6400,nominal:60480000,jenis:'PSO',status:'done'},
+  {tgl:'31/07/2026',po:'PO/603/07/2026/19030',idPemasok:'534997',pemasok:'ALIMUDDIN',gudang:'NALU',komoditi:'BERAS PREMIUM',vol:18000,harga:14500,nominal:261000000,jenis:'Komersil',status:'done'},
+  {tgl:'03/08/2026',po:'PO/626/08/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:18550,harga:6400,nominal:118720000,jenis:'PSO',status:'done'},
+  {tgl:'03/08/2026',po:'PO/627/08/2026/19030',idPemasok:'534997',pemasok:'ALIMUDDIN',gudang:'NALU',komoditi:'BERAS PREMIUM',vol:2000,harga:14500,nominal:29000000,jenis:'Komersil',status:'done'},
+  {tgl:'04/08/2026',po:'PO/628/08/2026/19030',idPemasok:'527732',pemasok:'CV. MUMTAZ BUOL SEJAHTERA',gudang:'KALANGKANGAN',komoditi:'JAGUNG PAKAN TERNAK',vol:9450,harga:6400,nominal:60480000,jenis:'PSO',status:'done'},
+];
+
+// Filter hanya IN (hilangkan entri OUT duplikat)
+const data = poData;
+
+// ---- SUMMARY STATS ----
+function fmtRp(n){return'Rp '+n.toLocaleString('id-ID')}
+function fmtKg(n){return n.toLocaleString('id-ID')+' Kg'}
+
+const totalPO = data.length;
+const totalVol = data.reduce((s,r)=>s+r.vol,0);
+const totalNom = data.reduce((s,r)=>s+r.nominal,0);
+const totalPemasok = new Set(data.map(r=>r.idPemasok)).size;
+
+// (ringkasan kuantum pengadaan per komoditi dipopulasikan di bawah, setelah komoditiVol dihitung)
+
+document.getElementById('pg-summary').innerHTML = `
+  <div class="summary-card"><div class="val">${totalPO}</div><div class="lbl">Total PO</div></div>
+  <div class="summary-card"><div class="val">${fmtKg(totalVol)}</div><div class="lbl">Total Volume</div></div>
+  <div class="summary-card"><div class="val">${fmtRp(totalNom)}</div><div class="lbl">Total Nominal (incl. PPN)</div></div>
+  <div class="summary-card"><div class="val">${totalPemasok}</div><div class="lbl">Jumlah Pemasok</div></div>
+`;
+
+// ---- REKAP PEMASOK ----
+const pemasokMap = {};
+data.forEach(r=>{
+  const k = r.idPemasok;
+  if(!pemasokMap[k]) pemasokMap[k]={id:r.idPemasok,nama:r.pemasok,gudang:new Set(),komoditi:new Set(),po:0,vol:0,nom:0,jenis:r.jenis};
+  pemasokMap[k].gudang.add(r.gudang);
+  pemasokMap[k].komoditi.add(r.komoditi);
+  pemasokMap[k].po++;
+  pemasokMap[k].vol+=r.vol;
+  pemasokMap[k].nom+=r.nominal;
+});
+const pemasokList = Object.values(pemasokMap).sort((a,b)=>b.vol-a.vol);
+function renderPemasokTable(list){
+  document.getElementById('pg-pemasok-tbody').innerHTML = list.map(p=>`
+  <tr>
+    <td>${p.id}</td>
+    <td><strong>${p.nama}</strong></td>
+    <td style="font-size:11px">${[...p.gudang].join(', ')}</td>
+    <td style="font-size:11px">${[...p.komoditi].join(', ')}</td>
+    <td style="text-align:center">${p.po}</td>
+    <td>${p.vol.toLocaleString('id-ID')}</td>
+    <td>${fmtRp(p.nom)}</td>
+    <td><span class="badge ${p.jenis==='PSO'?'badge-pso':'badge-kom'}">${p.jenis}</span></td>
+  </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#9aabb8;padding:20px">Tidak ada pemasok yang cocok.</td></tr>';
+}
+function filterPemasok(){
+  const q = document.getElementById('f-pemasok-search').value.trim().toLowerCase();
+  const filtered = q ? pemasokList.filter(p => p.nama.toLowerCase().includes(q)) : pemasokList;
+  renderPemasokTable(filtered);
+}
+renderPemasokTable(pemasokList);
+
+// ---- FILTER DROPDOWNS ----
+const gudangSet = [...new Set(data.map(r=>r.gudang))].sort();
+const komoditiSet = [...new Set(data.map(r=>r.komoditi))].sort();
+gudangSet.forEach(g=>document.getElementById('f-gudang').innerHTML+=`<option>${g}</option>`);
+komoditiSet.forEach(k=>document.getElementById('f-komoditi').innerHTML+=`<option>${k}</option>`);
+
+// ---- TABEL DETAIL + PAGINATION ----
+let curPage=1; const perPage=20;
+function filterPO(){
+  curPage=1; renderTable();
+}
+function renderTable(){
+  const fg=document.getElementById('f-gudang').value;
+  const fk=document.getElementById('f-komoditi').value;
+  const fj=document.getElementById('f-jenis').value;
+  const fs=document.getElementById('f-search').value.toLowerCase();
+  const filtered=data.filter(r=>
+    (!fg||r.gudang===fg)&&
+    (!fk||r.komoditi===fk)&&
+    (!fj||r.jenis===fj)&&
+    (!fs||r.pemasok.toLowerCase().includes(fs)||r.po.toLowerCase().includes(fs))
+  );
+  const total=filtered.length;
+  const pages=Math.ceil(total/perPage)||1;
+  const slice=filtered.slice((curPage-1)*perPage,curPage*perPage);
+  document.getElementById('pg-tbody').innerHTML=slice.map(r=>`
+    <tr>
+      <td>${r.tgl}</td>
+      <td style="font-size:11px;white-space:nowrap">${r.po}</td>
+      <td>${r.pemasok}</td>
+      <td><span style="background:#e8f0fe;color:#1565c0;padding:2px 7px;border-radius:10px;font-size:11px">${r.gudang}</span></td>
+      <td style="font-size:12px">${r.komoditi}</td>
+      <td>${r.vol.toLocaleString('id-ID')}</td>
+      <td>${r.harga.toLocaleString('id-ID')}</td>
+      <td>${fmtRp(r.nominal)}</td>
+      <td><span class="badge ${r.jenis==='PSO'?'badge-pso':'badge-kom'}">${r.jenis}</span></td>
+      <td><span class="badge badge-done">${r.status}</span></td>
+    </tr>`).join('');
+  const pg=document.getElementById('pg-pagination');
+  pg.innerHTML=`<span style="font-size:12px;color:#7a8a9a">${total} transaksi · Hal ${curPage}/${pages}</span>`;
+  if(curPage>1) pg.innerHTML+=`<button class="btn" style="padding:4px 12px;font-size:12px" onclick="curPage--;renderTable()">‹ Prev</button>`;
+  if(curPage<pages) pg.innerHTML+=`<button class="btn" style="padding:4px 12px;font-size:12px" onclick="curPage++;renderTable()">Next ›</button>`;
+}
+renderTable();
+
+// ---- CHARTS ----
+const top6 = pemasokList.slice(0,6);
+new Chart(document.getElementById('chartPemasok'),{
+  type:'bar',
+  data:{
+    labels:top6.map(p=>p.nama.length>15?p.nama.substring(0,15)+'…':p.nama),
+    datasets:[{label:'Volume (Kg)',data:top6.map(p=>p.vol),backgroundColor:'#1565c0'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10},callback:v=>v.toLocaleString('id-ID')}},x:{ticks:{font:{size:10}}}}}
+});
+
+// ---- Bantuan Pangan per Kecamatan (Pagu vs Realisasi — data riil) ----
+const banpangData = [
+  {kab:'Buol',kec:'Biau',paguBeras:66160,paguMigor:13232,terimaBeras:56680,terimaMigor:11336},
+  {kab:'Buol',kec:'Bokat',paguBeras:51360,paguMigor:10272,terimaBeras:51100,terimaMigor:10220},
+  {kab:'Buol',kec:'Bukal',paguBeras:47800,paguMigor:9560,terimaBeras:45060,terimaMigor:9012},
+  {kab:'Buol',kec:'Bunobogu',paguBeras:33540,paguMigor:6708,terimaBeras:32860,terimaMigor:6572},
+  {kab:'Buol',kec:'Gadung',paguBeras:43660,paguMigor:8732,terimaBeras:34400,terimaMigor:6880},
+  {kab:'Buol',kec:'Karamat',paguBeras:38020,paguMigor:7604,terimaBeras:37800,terimaMigor:7560},
+  {kab:'Buol',kec:'Lakea',paguBeras:35820,paguMigor:7164,terimaBeras:35820,terimaMigor:7164},
+  {kab:'Buol',kec:'Momunu',paguBeras:59640,paguMigor:11928,terimaBeras:53580,terimaMigor:10716},
+  {kab:'Buol',kec:'Paleleh',paguBeras:49280,paguMigor:9856,terimaBeras:40380,terimaMigor:8076},
+  {kab:'Buol',kec:'Paleleh Barat',paguBeras:21760,paguMigor:4352,terimaBeras:19840,terimaMigor:3968},
+  {kab:'Buol',kec:'Tiloan',paguBeras:30640,paguMigor:6128,terimaBeras:26080,terimaMigor:5216},
+  {kab:'Toli Toli',kec:'Baolan',paguBeras:116220,paguMigor:23244,terimaBeras:116220,terimaMigor:23244},
+  {kab:'Toli Toli',kec:'Basidondo',paguBeras:36900,paguMigor:7380,terimaBeras:36620,terimaMigor:7324},
+  {kab:'Toli Toli',kec:'Dako Pemean',paguBeras:27820,paguMigor:5564,terimaBeras:27820,terimaMigor:5564},
+  {kab:'Toli Toli',kec:'Dampal Selatan',paguBeras:54260,paguMigor:10852,terimaBeras:53740,terimaMigor:10748},
+  {kab:'Toli Toli',kec:'Dampal Utara',paguBeras:48180,paguMigor:9636,terimaBeras:47820,terimaMigor:9564},
+  {kab:'Toli Toli',kec:'Dondo',paguBeras:62820,paguMigor:12564,terimaBeras:62820,terimaMigor:12564},
+  {kab:'Toli Toli',kec:'Galang',paguBeras:75460,paguMigor:15092,terimaBeras:75460,terimaMigor:15092},
+  {kab:'Toli Toli',kec:'Lampasio',paguBeras:42300,paguMigor:8460,terimaBeras:42300,terimaMigor:8460},
+  {kab:'Toli Toli',kec:'Ogodeide',paguBeras:46700,paguMigor:9340,terimaBeras:46700,terimaMigor:9340},
+  {kab:'Toli Toli',kec:'Toli-Toli Utara',paguBeras:59760,paguMigor:11952,terimaBeras:59760,terimaMigor:11952},
+];
+const banpangTotal = banpangData.reduce((acc,r)=>{
+  acc.paguBeras+=r.paguBeras; acc.terimaBeras+=r.terimaBeras;
+  acc.paguMigor+=r.paguMigor; acc.terimaMigor+=r.terimaMigor;
+  return acc;
+},{paguBeras:0,terimaBeras:0,paguMigor:0,terimaMigor:0});
+const pctBerasTotal = (banpangTotal.terimaBeras/banpangTotal.paguBeras*100);
+const pctMigorTotal = (banpangTotal.terimaMigor/banpangTotal.paguMigor*100);
+
+document.getElementById('banpang-summary').innerHTML = `
+  <div class="summary-card"><div class="val">${banpangData.length}</div><div class="lbl">Kecamatan Terpantau</div></div>
+  <div class="summary-card"><div class="val">${banpangTotal.terimaBeras.toLocaleString('id-ID')} Kg</div><div class="lbl">Beras Diterima (${pctBerasTotal.toFixed(1)}% dari Pagu)</div></div>
+  <div class="summary-card"><div class="val">${banpangTotal.terimaMigor.toLocaleString('id-ID')} Ltr</div><div class="lbl">Migor Diterima (${pctMigorTotal.toFixed(1)}% dari Pagu)</div></div>
+`;
+
+function pctBadge(pct){
+  const p = pct.toFixed(1)+'%';
+  if(pct>=99.95) return `<span class="badge badge-aman">${p}</span>`;
+  if(pct>=80) return `<span class="badge badge-siaga">${p}</span>`;
+  return `<span class="badge badge-kritis">${p}</span>`;
+}
+function statusOf(pct){
+  if(pct>=99.95) return 'tuntas';
+  if(pct>=80) return 'belum';
+  return 'perhatian';
+}
+function renderBanpangTable(list){
+  document.getElementById('banpang-tbody').innerHTML = list.map(r=>{
+    const pB = r.terimaBeras/r.paguBeras*100, pM = r.terimaMigor/r.paguMigor*100;
+    return `<tr><td>${r.kab}</td><td>${r.kec}</td><td>${r.paguBeras.toLocaleString('id-ID')}</td><td>${r.terimaBeras.toLocaleString('id-ID')}</td><td>${pctBadge(pB)}</td><td>${r.paguMigor.toLocaleString('id-ID')}</td><td>${r.terimaMigor.toLocaleString('id-ID')}</td><td>${pctBadge(pM)}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:#9aabb8;padding:20px">Tidak ada kecamatan yang cocok.</td></tr>';
+  const sum = list.reduce((a,r)=>{a.pb+=r.paguBeras;a.tb+=r.terimaBeras;a.pm+=r.paguMigor;a.tm+=r.terimaMigor;return a;},{pb:0,tb:0,pm:0,tm:0});
+  const pctB = sum.pb? sum.tb/sum.pb*100 : 0, pctM = sum.pm? sum.tm/sum.pm*100 : 0;
+  document.getElementById('banpang-tfoot').innerHTML = list.length ? `<tr><td colspan="2"><strong>${list.length===banpangData.length?'Total':'Subtotal ('+list.length+' kec.)'}</strong></td><td><strong>${sum.pb.toLocaleString('id-ID')}</strong></td><td><strong>${sum.tb.toLocaleString('id-ID')}</strong></td><td><strong>${pctB.toFixed(1)}%</strong></td><td><strong>${sum.pm.toLocaleString('id-ID')}</strong></td><td><strong>${sum.tm.toLocaleString('id-ID')}</strong></td><td><strong>${pctM.toFixed(1)}%</strong></td></tr>` : '';
+}
+function filterBanpang(){
+  const kab = document.getElementById('f-banpang-kab').value;
+  const status = document.getElementById('f-banpang-status').value;
+  const q = document.getElementById('f-banpang-search').value.trim().toLowerCase();
+  const filtered = banpangData.filter(r=>{
+    if(kab && r.kab!==kab) return false;
+    if(status && statusOf(r.terimaBeras/r.paguBeras*100)!==status) return false;
+    if(q && !r.kec.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  renderBanpangTable(filtered);
+}
+renderBanpangTable(banpangData);
+
+// ---- Bantuan Pangan Tahap 2 (status alokasi — data riil, belum tersalur) ----
+const tahap2Data = [
+  {kab:'Buol',kec:'Biau',jumlahPbp:3550,paguBeras:106500,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Bokat',jumlahPbp:2727,paguBeras:81810,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Bukal',jumlahPbp:2505,paguBeras:75150,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Bunobogu',jumlahPbp:1729,paguBeras:51870,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Gadung',jumlahPbp:2326,paguBeras:69780,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Karamat',jumlahPbp:2045,paguBeras:61350,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Lakea',jumlahPbp:1927,paguBeras:57810,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Momunu',jumlahPbp:3096,paguBeras:92880,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Paleleh',jumlahPbp:2534,paguBeras:76020,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Paleleh Barat',jumlahPbp:1129,paguBeras:33870,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Buol',kec:'Tiloan',jumlahPbp:1610,paguBeras:48300,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Baolan',jumlahPbp:5794,paguBeras:173820,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Basidondo',jumlahPbp:1865,paguBeras:55950,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Dako Pemean',jumlahPbp:1413,paguBeras:42390,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Dampal Selatan',jumlahPbp:2654,paguBeras:79620,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Dampal Utara',jumlahPbp:2431,paguBeras:72930,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Dondo',jumlahPbp:3243,paguBeras:97290,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Galang',jumlahPbp:4094,paguBeras:122820,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Lampasio',jumlahPbp:2114,paguBeras:63420,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Ogodeide',jumlahPbp:2328,paguBeras:69840,diterimaPbp:0,realisasiBeras:0},
+  {kab:'Toli Toli',kec:'Toli-Toli Utara',jumlahPbp:2995,paguBeras:89850,diterimaPbp:0,realisasiBeras:0},
+];
+const tahap2Total = tahap2Data.reduce((acc,r)=>{acc.pbp+=r.jumlahPbp;acc.pagu+=r.paguBeras;return acc;},{pbp:0,pagu:0});
+document.getElementById('tahap2-summary').innerHTML = `
+  <div class="summary-card"><div class="val">${tahap2Data.length}</div><div class="lbl">Kecamatan Dialokasikan</div></div>
+  <div class="summary-card"><div class="val">${tahap2Total.pbp.toLocaleString('id-ID')}</div><div class="lbl">Jumlah PBP</div></div>
+  <div class="summary-card"><div class="val">${tahap2Total.pagu.toLocaleString('id-ID')} Kg</div><div class="lbl">Total Pagu Beras</div></div>
+`;
+function renderTahap2Table(list){
+  document.getElementById('tahap2-tbody').innerHTML = list.map(r=>`
+  <tr><td>${r.kab}</td><td>${r.kec}</td><td>${r.jumlahPbp.toLocaleString('id-ID')}</td><td>${r.paguBeras.toLocaleString('id-ID')}</td><td>${r.diterimaPbp}</td><td>${r.realisasiBeras}</td><td><span class="badge badge-pending">Belum tersalur</span></td></tr>
+`).join('') || '<tr><td colspan="7" style="text-align:center;color:#9aabb8;padding:20px">Tidak ada kecamatan yang cocok.</td></tr>';
+  const sum = list.reduce((a,r)=>{a.pbp+=r.jumlahPbp;a.pagu+=r.paguBeras;return a;},{pbp:0,pagu:0});
+  document.getElementById('tahap2-tfoot').innerHTML = list.length ? `<tr><td colspan="2"><strong>${list.length===tahap2Data.length?'Total':'Subtotal ('+list.length+' kec.)'}</strong></td><td><strong>${sum.pbp.toLocaleString('id-ID')}</strong></td><td><strong>${sum.pagu.toLocaleString('id-ID')}</strong></td><td colspan="3"></td></tr>` : '';
+}
+function filterTahap2(){
+  const kab = document.getElementById('f-tahap2-kab').value;
+  const q = document.getElementById('f-tahap2-search').value.trim().toLowerCase();
+  const filtered = tahap2Data.filter(r=>{
+    if(kab && r.kab!==kab) return false;
+    if(q && !r.kec.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  renderTahap2Table(filtered);
+}
+renderTahap2Table(tahap2Data);
+
+// ---- Peta polygon per kecamatan (digambar mengikuti peta resmi Kab. Toli-Toli & Kab. Buol) ----
+// Bentuk merupakan penyederhanaan dari peta administratif; susunan, bentuk & ketetanggaan wilayah mengikuti aslinya.
+const KEC_SHAPES = {
+  // ===== KABUPATEN TOLI-TOLI (barat) — membentang dari barat daya ke timur laut =====
+  'Dampal Selatan': { p:'40,468 66,442 58,414 86,396 116,392 140,410 152,440 148,474 116,496 86,494 62,478 44,486', c:[100,444] },
+  'Dampal Utara':   { p:'116,392 122,344 140,318 168,310 192,326 190,362 168,392 152,440 140,410', c:[158,352] },
+  'Dondo':          { p:'152,440 168,392 200,382 236,384 268,394 292,410 300,452 276,486 232,498 186,494 148,474', c:[224,440] },
+  'Basidondo':      { p:'292,410 306,384 336,368 372,364 404,378 420,410 412,452 380,482 336,488 300,452', c:[358,424] },
+  'Ogodeide':       { p:'292,410 286,368 280,330 292,300 316,290 340,300 348,334 350,368 336,368 306,384', c:[316,344] },
+  'Lampasio':       { p:'350,368 356,320 380,302 418,296 456,304 480,326 478,364 456,390 420,398 404,378 372,364', c:[418,346] },
+  'Baolan':         { p:'316,290 344,268 380,254 420,246 458,250 486,264 496,292 480,326 456,304 418,296 380,302 356,320 348,334 340,300', c:[416,282] },
+  'Galang':         { p:'380,254 388,216 408,190 440,176 476,176 506,190 516,222 504,250 486,264 458,250 420,246', c:[446,216] },
+  'Dako Pemean':    { p:'388,216 380,172 392,136 418,118 448,124 462,152 458,180 440,176 408,190', c:[420,164] },
+  'Toli-Toli Utara':{ p:'462,152 478,116 512,96 552,94 586,110 600,144 588,180 552,196 516,192 506,190 476,176 458,180 448,124', c:[528,146] },
+
+  // ===== KABUPATEN BUOL (timur) — melebar di barat, menyempit memanjang ke timur =====
+  'Lakea':          { p:'716,232 736,208 764,202 788,214 792,240 772,258 742,258 720,250', c:[754,232] },
+  'Karamat':        { p:'690,252 700,228 716,232 720,250 742,258 748,284 724,300 698,296 684,276', c:[716,270] },
+  'Biau':           { p:'666,306 676,272 684,276 698,296 724,300 748,296 756,330 748,366 716,382 684,374 664,344', c:[710,338] },
+  'Momunu':         { p:'664,344 684,374 716,382 748,378 762,404 758,442 728,462 692,458 666,432 654,392', c:[708,418] },
+  'Tiloan':         { p:'762,404 748,378 756,330 790,320 826,326 844,352 840,392 818,420 782,428 758,442', c:[800,378] },
+  'Bukal':          { p:'756,330 748,296 764,272 794,262 822,270 834,296 830,320 826,326 790,320', c:[792,296] },
+  'Bokat':          { p:'834,296 830,268 842,246 866,236 890,244 900,268 896,296 882,314 856,318 830,320', c:[864,278] },
+  'Bunobogu':       { p:'900,268 896,246 908,232 930,226 950,234 956,256 950,278 930,290 906,288 896,296', c:[926,258],
+                      lead:[928,292,910,344], lx:906, ly:356, anchor:'middle' },
+  'Gadung':         { p:'956,256 950,234 962,220 984,214 1004,220 1010,242 1004,264 984,276 962,274 950,278', c:[980,246],
+                      lead:[984,278,1000,344], lx:1004, ly:356, anchor:'middle' },
+  'Paleleh Barat':  { p:'1010,242 1004,220 1016,206 1038,200 1058,206 1064,228 1058,250 1038,262 1016,260 1004,264', c:[1034,232],
+                      lead:[1036,200,1030,168], lx:1028, ly:158, anchor:'middle' },
+  'Paleleh':        { p:'1064,228 1058,206 1070,190 1094,178 1124,176 1152,186 1172,204 1176,230 1160,252 1128,262 1096,258 1058,250', c:[1116,218],
+                      lead:[1128,264,1122,306], lx:1122, ly:320, anchor:'middle' },
+};
+
+const MAP_VB_W = 1240, MAP_VB_H = 560;
+
+function buildKecamatanMapSVG(records, colorFn, labelFn, legendNote){
+  const byKec = {};
+  records.forEach(r => { byKec[r.kec] = r; });
+
+  const shapes = Object.entries(KEC_SHAPES).map(([nama, sh]) => {
+    const rec = byKec[nama];
+    const fill = rec ? colorFn(rec) : '#dfe5ea';
+    const tip  = rec ? labelFn(rec) : nama;
+    return `<polygon points="${sh.p}" fill="${fill}" fill-opacity="0.9" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><title>${tip}</title></polygon>`;
+  }).join('');
+
+  const labels = Object.entries(KEC_SHAPES).map(([nama, sh]) => {
+    const short = nama === 'Paleleh Barat' ? 'Paleleh Barat' : nama;
+    if(sh.lead){
+      const [x1,y1,x2,y2] = sh.lead;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8fa3b5" stroke-width="1.1"/>
+        <circle cx="${x1}" cy="${y1}" r="2.2" fill="#8fa3b5"/>
+        <text x="${sh.lx}" y="${sh.ly}" text-anchor="${sh.anchor||'middle'}" font-size="10.5" font-weight="600"
+          fill="#1a2433" font-family="Arial,sans-serif" paint-order="stroke" stroke="#eaf3fb" stroke-width="3"
+          stroke-linejoin="round">${short}</text>`;
+    }
+    return `<text x="${sh.c[0]}" y="${sh.c[1]}" text-anchor="middle" font-size="10.5" font-weight="600"
+       fill="#1a2433" font-family="Arial,sans-serif" paint-order="stroke" stroke="#ffffff" stroke-width="2.8"
+       stroke-linejoin="round">${short}</text>`;
+  }).join('');
+
+  return `
+  <svg viewBox="0 0 ${MAP_VB_W} ${MAP_VB_H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;background:#eaf3fb">
+    <rect x="0" y="0" width="${MAP_VB_W}" height="${MAP_VB_H}" fill="#eaf3fb"/>
+    <text x="250" y="80" text-anchor="middle" font-size="12" fill="#7d9bb8" font-family="Arial,sans-serif" letter-spacing="2.5">LAUT SULAWESI</text>
+    <text x="930" y="126" text-anchor="middle" font-size="12" fill="#7d9bb8" font-family="Arial,sans-serif" letter-spacing="2.5">LAUT SULAWESI</text>
+    <ellipse cx="228" cy="336" rx="11" ry="25" fill="#c9d6e2" stroke="#ffffff" stroke-width="1.4"/>
+    <ellipse cx="336" cy="252" rx="14" ry="7" fill="#c9d6e2" stroke="#ffffff" stroke-width="1.4"/>
+    <ellipse cx="366" cy="240" rx="9" ry="5" fill="#c9d6e2" stroke="#ffffff" stroke-width="1.4"/>
+    ${shapes}
+    ${labels}
+    <text x="300" y="536" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1a3a5c" font-family="Arial,sans-serif" letter-spacing="1.5">KAB. TOLI-TOLI</text>
+    <text x="900" y="500" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1a3a5c" font-family="Arial,sans-serif" letter-spacing="1.5">KAB. BUOL</text>
+    ${legendNote ? `<text x="${MAP_VB_W-14}" y="${MAP_VB_H-12}" text-anchor="end" font-size="10" fill="#9aabb8" font-family="Arial,sans-serif">${legendNote}</text>` : ''}
+  </svg>`;
+}
+
+function initDistribusiMaps(){
+  try{
+    document.getElementById('map-tahap1').innerHTML = buildKecamatanMapSVG(banpangData,
+      r=>{ const p=r.terimaBeras/r.paguBeras*100; return p>=99.95?'#2e7d32':(p>=80?'#e8871e':'#c62828'); },
+      r=>`${r.kec} (${r.kab}): ${(r.terimaBeras/r.paguBeras*100).toFixed(1)}% tersalur — ${r.terimaBeras.toLocaleString('id-ID')} / ${r.paguBeras.toLocaleString('id-ID')} Kg`,
+      'Arahkan kursor ke wilayah untuk melihat detail'
+    );
+    document.getElementById('map-tahap2').innerHTML = buildKecamatanMapSVG(tahap2Data,
+      ()=>'#9aabb8',
+      r=>`${r.kec} (${r.kab}): Pagu ${r.paguBeras.toLocaleString('id-ID')} Kg — belum tersalur`,
+      'Seluruh kecamatan berstatus belum tersalur'
+    );
+  }catch(e){ console.error('Peta gagal dimuat:', e); }
+}
+initDistribusiMaps();
+
+
+// ---- Bantuan Pangan Tahap 1: realisasi per Kabupaten (untuk chart Overview) ----
+const banpangByKabChart = {};
+banpangData.forEach(r=>{ banpangByKabChart[r.kab] = (banpangByKabChart[r.kab]||0) + r.terimaBeras; });
+
+// ---- SPHP data (realisasi per Kabupaten & Saluran Penjualan — data riil) ----
+const sphpData = [
+  {kab:'Buol',saluran:'RPK',kuantum:139040,transaksi:75},
+  {kab:'Buol',saluran:'Instansi Pelaksana GPM',kuantum:11550,transaksi:7},
+  {kab:'Buol',saluran:'Pengecer di Pasar Rakyat',kuantum:3000,transaksi:2},
+  {kab:'Toli-Toli',saluran:'RPK',kuantum:920910,transaksi:1312},
+  {kab:'Toli-Toli',saluran:'Pengecer di Pasar Rakyat',kuantum:195495,transaksi:213},
+  {kab:'Toli-Toli',saluran:'Instansi Pelaksana GPM',kuantum:13000,transaksi:10},
+];
+const sphpTopOutlet = [
+  {nama:'RPK ANUGRAH',kab:'Toli-Toli',saluran:'RPK',kuantum:19730},
+  {nama:'RPK NURJANA',kab:'Toli-Toli',saluran:'RPK',kuantum:16780},
+  {nama:'RPK SUDIRMAN',kab:'Toli-Toli',saluran:'RPK',kuantum:15850},
+  {nama:'RPK NAFISA PASAR SUSUMBOLAN (7206018)',kab:'Toli-Toli',saluran:'Pengecer di Pasar Rakyat',kuantum:15500},
+  {nama:'RPK ADY JAYA',kab:'Toli-Toli',saluran:'RPK',kuantum:14200},
+  {nama:'RPK AFIZDA SHOP',kab:'Toli-Toli',saluran:'RPK',kuantum:13650},
+  {nama:'RPK DAFA',kab:'Toli-Toli',saluran:'RPK',kuantum:13100},
+  {nama:'RPK KIOS SYAKILA',kab:'Toli-Toli',saluran:'RPK',kuantum:12900},
+  {nama:'RPK MINARNI',kab:'Toli-Toli',saluran:'RPK',kuantum:12500},
+  {nama:'RPK PUTRA MAKASSAR',kab:'Toli-Toli',saluran:'RPK',kuantum:12100},
+];
+const sphpByKabChart = {};
+sphpData.forEach(r=>{ sphpByKabChart[r.kab] = (sphpByKabChart[r.kab]||0) + r.kuantum; });
+const sphpTotal = sphpData.reduce((s,r)=>s+r.kuantum,0);
+const sphpTransTotal = sphpData.reduce((s,r)=>s+r.transaksi,0);
+
+new Chart(document.getElementById('chartBantuan'),{
+  type:'bar',
+  data:{
+    labels:['Toli-Toli','Buol'],
+    datasets:[
+      {label:'Bantuan Pangan (Tahap 1)', data:[banpangByKabChart['Toli Toli']||0, banpangByKabChart['Buol']||0], backgroundColor:'#1565c0', borderRadius:6, maxBarThickness:48},
+      {label:'SPHP', data:[sphpByKabChart['Toli-Toli']||0, sphpByKabChart['Buol']||0], backgroundColor:'#2e7d32', borderRadius:6, maxBarThickness:48},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString('id-ID')+' Kg'}}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{maxTicksLimit:4,font:{size:10},callback:v=>v>=1000000?(v/1000000)+'jt':v>=1000?(v/1000)+'rb':v},grid:{color:'#f0f2f5'}}}}
+});
+
+// ---- SPHP tab: populate tables ----
+document.getElementById('sphp-summary').innerHTML = `
+  <div class="summary-card"><div class="val">${sphpTotal.toLocaleString('id-ID')} Kg</div><div class="lbl">Total Realisasi SPHP</div></div>
+  <div class="summary-card"><div class="val">${sphpTransTotal.toLocaleString('id-ID')}</div><div class="lbl">Jumlah Transaksi</div></div>
+  <div class="summary-card"><div class="val">198</div><div class="lbl">Outlet Terpantau</div></div>
+`;
+document.getElementById('sphp-tbody').innerHTML = sphpData.map(r=>`
+  <tr><td>${r.kab}</td><td>${r.saluran}</td><td>${r.kuantum.toLocaleString('id-ID')}</td><td>${r.transaksi.toLocaleString('id-ID')}</td></tr>
+`).join('');
+document.getElementById('sphp-tfoot').innerHTML = `<tr><td colspan="2"><strong>Total</strong></td><td><strong>${sphpTotal.toLocaleString('id-ID')}</strong></td><td><strong>${sphpTransTotal.toLocaleString('id-ID')}</strong></td></tr>`;
+document.getElementById('sphp-outlet-tbody').innerHTML = sphpTopOutlet.map((r,i)=>`
+  <tr><td>${i+1}. ${r.nama}</td><td>${r.kab}</td><td>${r.saluran}</td><td>${r.kuantum.toLocaleString('id-ID')}</td></tr>
+`).join('');
+
+// ---- Realisasi Distribusi per Program (Overview) ----
+const jenisTotal = {'Bantuan Pangan (Tahap 1)': banpangTotal.terimaBeras, 'SPHP': sphpTotal};
+const jenisMax = Math.max(...Object.values(jenisTotal));
+document.getElementById('ov-jenis-list').innerHTML = Object.entries(jenisTotal).map(([nama,kg],i)=>`
+  <div style="display:flex;align-items:center;gap:14px;padding:12px 0;${i===0?'border-bottom:1px solid #eef0f3;':''}">
+    <div style="width:150px;color:#1a2433;font-size:14px;font-weight:600;">${nama}</div>
+    <div style="flex:1;background:#eef0f3;border-radius:20px;height:12px;overflow:hidden;"><div style="width:${(kg/jenisMax*100).toFixed(0)}%;height:100%;background:${i===0?'#1565c0':'#2e7d32'};border-radius:20px;"></div></div>
+    <div style="width:100px;text-align:right;color:#1a2433;font-size:13px;font-weight:700;">${kg.toLocaleString('id-ID')} Kg</div>
+  </div>
+`).join('');
+
+const gudangVol={};
+data.forEach(r=>{gudangVol[r.gudang]=(gudangVol[r.gudang]||0)+r.vol});
+new Chart(document.getElementById('chartGudang'),{
+  type:'bar',
+  data:{
+    labels:Object.keys(gudangVol),
+    datasets:[{label:'Volume (Kg)',data:Object.values(gudangVol),backgroundColor:['#1565c0','#2e7d32','#e65100','#6a1b9a'],borderRadius:6,maxBarThickness:56}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y.toLocaleString('id-ID')+' Kg'}}},scales:{y:{ticks:{maxTicksLimit:4,font:{size:10},callback:v=>v>=1000000?(v/1000000)+'jt':v>=1000?(v/1000)+'rb':v},grid:{color:'#f0f2f5'}},x:{ticks:{font:{size:11}},grid:{display:false}}}}
+});
+
+const komoditiVol={};
+data.forEach(r=>{komoditiVol[r.komoditi]=(komoditiVol[r.komoditi]||0)+r.vol});
+
+// ---- Kuantum Pengadaan per Komoditi (Overview) ----
+const komoditiIcons = {
+  'BERAS MEDIUM': 'ti-grain', 'BERAS PREMIUM': 'ti-grain', 'JAGUNG PAKAN TERNAK': 'ti-plant-2',
+  'TEPUNG TERIGU': 'ti-bread', 'MINYAK GORENG': 'ti-bottle', 'KEMASAN PLASTIK': 'ti-package', 'KOPI': 'ti-cup'
+};
+const komoditiColors = ['green','amber','blue','yellow','red'];
+document.getElementById('ov-komoditi-list').innerHTML = Object.entries(komoditiVol)
+  .sort((a,b)=>b[1]-a[1])
+  .map(([nama,vol],i)=>`
+    <div class="card ${komoditiColors[i%komoditiColors.length]}">
+      <div class="card-label"><i class="ti ${komoditiIcons[nama]||'ti-box'}" aria-hidden="true"></i> ${nama.charAt(0)+nama.slice(1).toLowerCase()}</div>
+      <div class="card-value">${vol.toLocaleString('id-ID')}</div>
+      <div class="card-unit">Kg</div>
+    </div>`).join('');
+const komoditiSorted = Object.entries(komoditiVol).sort((a,b)=>b[1]-a[1]);
+const komoditiTop = komoditiSorted.slice(0,4);
+const komoditiRestSum = komoditiSorted.slice(4).reduce((s,[,v])=>s+v,0);
+const komoditiChartLabels = komoditiTop.map(([n])=>n.charAt(0)+n.slice(1).toLowerCase());
+const komoditiChartData = komoditiTop.map(([,v])=>v);
+if(komoditiRestSum > 0){ komoditiChartLabels.push('Lainnya'); komoditiChartData.push(komoditiRestSum); }
+new Chart(document.getElementById('chartKomoditi'),{
+  type:'doughnut',
+  data:{
+    labels:komoditiChartLabels,
+    datasets:[{data:komoditiChartData,backgroundColor:['#1565c0','#2e7d32','#e65100','#f9a825','#b0bec5'],borderWidth:2,borderColor:'#ffffff'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{font:{size:10.5},boxWidth:10,padding:8}},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed.toLocaleString('id-ID')+' Kg'}}}}
+});
+
+// ---- Stok per Gudang ----
+const stokGudang = [
+  {gudang:'Bangkir', beras_medium:1210257, beras_premium:0, jagung:0, minyak_goreng:0},
+  {gudang:'Kalangkangan', beras_medium:733970, beras_premium:0, jagung:229560, minyak_goreng:0},
+  {gudang:'Nalu', beras_medium:675178, beras_premium:2390, jagung:0, minyak_goreng:14999},
+  {gudang:'Bokat', beras_medium:672084, beras_premium:0, jagung:0, minyak_goreng:0},
+  {gudang:'Pengolahan', beras_medium:280798, beras_premium:0, jagung:0, minyak_goreng:0},
+  {gudang:'Konsinyasi', beras_medium:4225, beras_premium:0, jagung:0, minyak_goreng:0},
+];
+document.getElementById('stok-gudang-tbody').innerHTML = stokGudang.map(g=>{
+  const total = g.beras_medium+g.beras_premium+g.jagung+g.minyak_goreng;
+  return `<tr><td><strong>${g.gudang}</strong></td><td>${g.beras_medium.toLocaleString('id-ID')}</td><td>${g.beras_premium.toLocaleString('id-ID')}</td><td>${g.jagung.toLocaleString('id-ID')}</td><td>${g.minyak_goreng.toLocaleString('id-ID')}</td><td><strong>${total.toLocaleString('id-ID')}</strong></td></tr>`;
+}).join('');
+const stokGudangTotal = stokGudang.reduce((acc,g)=>{
+  acc.bm+=g.beras_medium; acc.bp+=g.beras_premium; acc.jg+=g.jagung; acc.mg+=g.minyak_goreng;
+  return acc;
+}, {bm:0,bp:0,jg:0,mg:0});
+document.getElementById('stok-gudang-tfoot').innerHTML = `<tr><td><strong>Total</strong></td><td><strong>${stokGudangTotal.bm.toLocaleString('id-ID')}</strong></td><td><strong>${stokGudangTotal.bp.toLocaleString('id-ID')}</strong></td><td><strong>${stokGudangTotal.jg.toLocaleString('id-ID')}</strong></td><td><strong>${stokGudangTotal.mg.toLocaleString('id-ID')}</strong></td><td><strong>${(stokGudangTotal.bm+stokGudangTotal.bp+stokGudangTotal.jg+stokGudangTotal.mg).toLocaleString('id-ID')}</strong></td></tr>`;
+
+// ==================================================================
+// ==================  FITUR EXPORT (BARU)  ========================
+// ==================================================================
+
+// ---- 1. UNDUH JPG — kartu ringkasan portrait, siap dibagikan ke WhatsApp ----
+// (bukan screenshot mentah dashboard — dibuat ulang ringkas & rapi, format portrait)
+
+function fmtTglPanjang(){
+  return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
+
+function shareCardHeader(title, subtitle){
+  return `
+    <div style="background:linear-gradient(135deg,#1a3a5c,#14304e);padding:44px 44px 32px;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+        <div style="background:#f5c518;color:#1a3a5c;font-weight:800;font-size:19px;padding:8px 14px;border-radius:8px;letter-spacing:.5px;">BULOG</div>
+        <div style="color:#c7d4e0;font-size:15px;line-height:1.4;">Kantor Cabang Toli-Toli<br>Kanwil Sulawesi Tengah</div>
+      </div>
+      <div style="color:#ffffff;font-size:32px;font-weight:800;line-height:1.25;">${title}</div>
+      <div style="color:#aebfd0;font-size:15px;margin-top:8px;">${subtitle}</div>
+    </div>`;
+}
+
+function shareBigCard(label, value, sub){
+  return `
+    <div style="background:#f6f9fc;border-radius:18px;padding:30px 28px;flex:1;min-width:0;">
+      <div style="color:#7a8a9a;font-size:15px;margin-bottom:10px;font-weight:600;">${label}</div>
+      <div style="color:#1a2433;font-size:32px;font-weight:800;line-height:1.15;word-break:break-word;">${value}</div>
+      ${sub ? `<div style="margin-top:10px;">${sub}</div>` : ''}
+    </div>`;
+}
+
+function shareBadge(text, bg, fg){
+  return `<span style="display:inline-block;background:${bg};color:${fg};font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:14px;">${text}</span>`;
+}
+
+function shareCardFooter(){
+  return `
+    <div style="padding:24px 44px 34px;margin-top:auto;">
+      <div style="height:1px;background:#e7ecf1;margin-bottom:18px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="color:#9aabb8;font-size:13px;">Dashboard Operasional BULOG Toli-Toli</div>
+        <div style="color:#9aabb8;font-size:13px;">${fmtTglPanjang()}</div>
+      </div>
+    </div>`;
+}
+
+function progressRow(label, pct, color){
+  return `
+    <div style="display:flex;align-items:center;gap:14px;padding:16px 0;">
+      <div style="width:150px;color:#1a2433;font-size:15px;font-weight:600;">${label}</div>
+      <div style="flex:1;background:#eef0f3;border-radius:20px;height:12px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${color};border-radius:20px;"></div>
+      </div>
+      <div style="width:48px;text-align:right;color:${color};font-size:15px;font-weight:700;">${pct}%</div>
+    </div>`;
+}
+
+function buildShareCardHTML(tab){
+  let body = '';
+
+  if(tab === 'overview'){
+    const topKomoditi = Object.entries(komoditiVol).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    body = `
+      <div style="padding:36px 44px 8px;">
+        <div style="display:flex;gap:20px;margin-bottom:20px;">
+          ${shareBigCard('Beras Medium', '3.576.512 <span style="font-size:16px;font-weight:600;color:#7a8a9a;">kg</span>')}
+          ${shareBigCard('Beras Premium', '2.390 <span style="font-size:16px;font-weight:600;color:#7a8a9a;">kg</span>')}
+        </div>
+        <div style="display:flex;gap:20px;margin-bottom:20px;">
+          ${shareBigCard('Jagung', '229.560 <span style="font-size:16px;font-weight:600;color:#7a8a9a;">kg</span>')}
+          ${shareBigCard('Minyak Goreng', '14.999 <span style="font-size:16px;font-weight:600;color:#7a8a9a;">liter</span>')}
+        </div>
+        <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;">Kuantum Pengadaan</div>
+        <div style="display:flex;gap:20px;margin-bottom:34px;">
+          ${topKomoditi.map(([nama,vol])=>shareBigCard(nama.charAt(0)+nama.slice(1).toLowerCase(), vol.toLocaleString('id-ID')+' <span style="font-size:15px;font-weight:600;color:#7a8a9a;">Kg</span>')).join('')}
+        </div>
+        <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;">Realisasi Distribusi per Program (Kg)</div>
+        <div style="background:#f6f9fc;border-radius:16px;padding:8px 22px;">
+          ${Object.entries(jenisTotal).map(([nama,kg],i)=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;${i<Object.keys(jenisTotal).length-1?'border-bottom:1px solid #e7ecf1;':''}">
+            <div style="color:#1a2433;font-size:15px;font-weight:600;">${nama}</div>
+            <div style="color:#1565c0;font-size:16px;font-weight:800;">${kg.toLocaleString('id-ID')} Kg</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  if(tab === 'stok'){
+    body = `
+      <div style="padding:36px 44px 8px;">
+        <div style="display:flex;gap:20px;margin-bottom:20px;">
+          ${shareBigCard('Beras Medium', document.getElementById('stok-beras-medium').textContent+' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+          ${shareBigCard('Beras Premium', document.getElementById('stok-beras-premium').textContent+' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+        </div>
+        <div style="display:flex;gap:20px;margin-bottom:34px;">
+          ${shareBigCard('Jagung', document.getElementById('stok-jagung').textContent+' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+          ${shareBigCard('Minyak Goreng', document.getElementById('stok-minyak-goreng').textContent+' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">liter</span>')}
+        </div>
+        <div style="text-align:center;color:#9aabb8;font-size:13.5px;padding-top:6px;">Posisi stok berdasarkan snapshot Power BI terkini</div>
+      </div>`;
+  }
+
+  if(tab === 'distribusi'){
+    const top3Low = [...banpangData].sort((a,b)=>(a.terimaBeras/a.paguBeras)-(b.terimaBeras/b.paguBeras)).slice(0,2);
+    body = `
+      <div style="padding:36px 44px 8px;">
+        <div style="display:flex;gap:20px;margin-bottom:20px;">
+          ${shareBigCard('Tahap 1 (Feb-Mar) — Beras', pctBerasTotal.toFixed(1)+'%', '<span style="color:#7a8a9a;font-size:13px;">'+banpangTotal.terimaBeras.toLocaleString('id-ID')+' / '+banpangTotal.paguBeras.toLocaleString('id-ID')+' Kg</span>')}
+          ${shareBigCard('Tahap 2 (Jul-Sep) — Pagu', tahap2Total.pagu.toLocaleString('id-ID')+' <span style="font-size:14px;font-weight:600;color:#7a8a9a;">Kg</span>', '<span style="color:#b45309;font-size:13px;">belum tersalur</span>')}
+        </div>
+        <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;">Kecamatan Perlu Perhatian (Tahap 1)</div>
+        ${top3Low.map(r=>`
+        <div style="background:#fdf3e7;border-radius:14px;padding:18px 22px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="color:#1a2433;font-size:15px;font-weight:700;">${r.kec} <span style="font-weight:500;color:#7a8a9a;">(${r.kab})</span></div>
+          <div style="color:#b45309;font-size:16px;font-weight:800;">${(r.terimaBeras/r.paguBeras*100).toFixed(1)}%</div>
+        </div>`).join('')}
+        <div style="text-align:center;color:#9aabb8;font-size:13.5px;padding-top:10px;">Bantuan Pangan — 21 kecamatan, Kab. Toli-Toli &amp; Buol (2026)</div>
+      </div>`;
+  }
+
+  if(tab === 'sphp'){
+    const top3s = sphpData.slice().sort((a,b)=>b.kuantum-a.kuantum).slice(0,3);
+    body = `
+      <div style="padding:36px 44px 8px;">
+        <div style="display:flex;gap:20px;margin-bottom:34px;">
+          ${shareBigCard('Total Realisasi', sphpTotal.toLocaleString('id-ID')+' <span style="font-size:15px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+          ${shareBigCard('Transaksi', sphpTransTotal.toLocaleString('id-ID'))}
+        </div>
+        <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;">Per Kabupaten &amp; Saluran</div>
+        <div style="background:#f6f9fc;border-radius:16px;padding:6px 22px;">
+          ${top3s.map((r,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;${i<top3s.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+              <div style="color:#1a2433;font-size:15px;font-weight:600;">${r.kab} — ${r.saluran}</div>
+              <div style="color:#5a6a7a;font-size:14px;">${r.kuantum.toLocaleString('id-ID')} Kg</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  if(tab === 'pengadaan'){
+    const top3 = pemasokList.slice(0,3);
+    body = `
+      <div style="padding:36px 44px 8px;">
+        <div style="display:flex;gap:20px;margin-bottom:34px;">
+          ${shareBigCard('Total PO', String(totalPO))}
+          ${shareBigCard('Volume', fmtKg(totalVol).replace(' Kg','<span style=\"font-size:14px;font-weight:600;color:#7a8a9a;\"> Kg</span>'))}
+          ${shareBigCard('Nominal', fmtRp(totalNom).replace('Rp ','<span style=\"font-size:16px;\">Rp</span> '))}
+        </div>
+        <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:10px;">Pemasok Teratas</div>
+        <div style="background:#f6f9fc;border-radius:16px;padding:6px 22px;">
+          ${top3.map((p,i)=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;${i<top3.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+              <div style="color:#1a2433;font-size:15px;font-weight:600;">${i+1}. ${p.nama}</div>
+              <div style="color:#5a6a7a;font-size:14px;">${p.vol.toLocaleString('id-ID')} Kg</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  return body;
+}
+
+// ---- Definisi 4 kartu ringkasan yang diunduh sekaligus ----
+function cardStokKomoditas(){
+  const S = stokGudangTotal;
+  const kg = v => v.toLocaleString('id-ID') + ' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">kg</span>';
+  return `
+    <div style="padding:36px 44px 8px;">
+      <div style="display:flex;gap:20px;margin-bottom:20px;">
+        ${shareBigCard('Beras Medium', kg(S.bm))}
+        ${shareBigCard('Beras Premium', kg(S.bp))}
+      </div>
+      <div style="display:flex;gap:20px;margin-bottom:24px;">
+        ${shareBigCard('Jagung', kg(S.jg))}
+        ${shareBigCard('Minyak Goreng', S.mg.toLocaleString('id-ID')+' <span style="font-size:16px;font-weight:600;color:#7a8a9a;">liter</span>')}
+      </div>
+      <div style="background:#f6f9fc;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="color:#5a6a7a;font-size:15px;font-weight:600;">Total Stok Beras + Jagung</div>
+        <div style="color:#1565c0;font-size:22px;font-weight:800;">${(S.bm+S.bp+S.jg).toLocaleString('id-ID')} Kg</div>
+      </div>
+      <div style="text-align:center;color:#9aabb8;font-size:13.5px;padding-top:16px;">Tersebar di 6 lokasi gudang &amp; pengolahan</div>
+    </div>`;
+}
+
+function cardKuantumPengadaan(){
+  const rows = Object.entries(komoditiVol).sort((a,b)=>b[1]-a[1]);
+  const total = rows.reduce((s,[,v])=>s+v,0);
+  return `
+    <div style="padding:36px 44px 8px;">
+      <div style="display:flex;gap:20px;margin-bottom:24px;">
+        ${shareBigCard('Total Kuantum', total.toLocaleString('id-ID')+' <span style="font-size:15px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+        ${shareBigCard('Jenis Komoditi', String(rows.length))}
+      </div>
+      <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;">Rincian per Komoditi</div>
+      <div style="background:#f6f9fc;border-radius:16px;padding:6px 24px;">
+        ${rows.map(([nama,vol],i)=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 0;${i<rows.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+            <div style="color:#1a2433;font-size:15.5px;font-weight:600;">${nama.charAt(0)+nama.slice(1).toLowerCase()}</div>
+            <div style="color:#1565c0;font-size:16px;font-weight:800;">${vol.toLocaleString('id-ID')} Kg</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function cardBanpangTahap2(){
+  const byKab = {};
+  tahap2Data.forEach(r=>{
+    if(!byKab[r.kab]) byKab[r.kab] = {pbp:0, pagu:0, real:0};
+    byKab[r.kab].pbp  += r.jumlahPbp;
+    byKab[r.kab].pagu += r.paguBeras;
+    byKab[r.kab].real += r.realisasiBeras;
+  });
+  const totPagu = tahap2Total.pagu;
+  const totReal = tahap2Data.reduce((s,r)=>s+r.realisasiBeras,0);
+  const pctTot  = totPagu ? (totReal/totPagu*100) : 0;
+  const warna   = p => p>=99.95 ? '#2e7d32' : (p>=80 ? '#e8871e' : '#c62828');
+  return `
+    <div style="padding:36px 44px 8px;">
+      <div style="background:#f6f9fc;border-radius:20px;padding:32px 30px;margin-bottom:22px;text-align:center;">
+        <div style="color:#7a8a9a;font-size:15px;font-weight:600;margin-bottom:10px;">Persentase Penyaluran</div>
+        <div style="color:${warna(pctTot)};font-size:56px;font-weight:800;line-height:1.1;">${pctTot.toFixed(1)}%</div>
+        <div style="color:#8b98a5;font-size:14px;margin-top:10px;">${totReal.toLocaleString('id-ID')} dari ${totPagu.toLocaleString('id-ID')} Kg pagu beras</div>
+      </div>
+      <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;">Per Kabupaten</div>
+      <div style="background:#f6f9fc;border-radius:16px;padding:6px 24px;margin-bottom:18px;">
+        ${Object.entries(byKab).map(([kab,v],i,arr)=>{
+          const p = v.pagu ? (v.real/v.pagu*100) : 0;
+          return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 0;${i<arr.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+            <div>
+              <div style="color:#1a2433;font-size:15.5px;font-weight:600;">${kab}</div>
+              <div style="color:#8b98a5;font-size:12.5px;margin-top:3px;">${v.pbp.toLocaleString('id-ID')} PBP · pagu ${v.pagu.toLocaleString('id-ID')} Kg</div>
+            </div>
+            <div style="color:${warna(p)};font-size:19px;font-weight:800;">${p.toFixed(1)}%</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="text-align:center;color:#9aabb8;font-size:13.5px;">${tahap2Data.length} kecamatan · Kab. Toli-Toli &amp; Kab. Buol</div>
+    </div>`;
+}
+
+function cardRekapSPHP(){
+  const byKab = {};
+  sphpData.forEach(r=>{ byKab[r.kab] = (byKab[r.kab]||0) + r.kuantum; });
+  const bySal = {};
+  sphpData.forEach(r=>{ bySal[r.saluran] = (bySal[r.saluran]||0) + r.kuantum; });
+  return `
+    <div style="padding:36px 44px 8px;">
+      <div style="display:flex;gap:20px;margin-bottom:24px;">
+        ${shareBigCard('Total Realisasi', sphpTotal.toLocaleString('id-ID')+' <span style="font-size:15px;font-weight:600;color:#7a8a9a;">Kg</span>')}
+        ${shareBigCard('Transaksi', sphpTransTotal.toLocaleString('id-ID'), '<span style="color:#7a8a9a;font-size:13px;">198 outlet terpantau</span>')}
+      </div>
+      <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;">Per Kabupaten</div>
+      <div style="background:#f6f9fc;border-radius:16px;padding:6px 24px;margin-bottom:22px;">
+        ${Object.entries(byKab).sort((a,b)=>b[1]-a[1]).map(([kab,v],i,arr)=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 0;${i<arr.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+            <div style="color:#1a2433;font-size:15.5px;font-weight:600;">${kab}</div>
+            <div style="color:#1565c0;font-size:16px;font-weight:800;">${v.toLocaleString('id-ID')} Kg</div>
+          </div>`).join('')}
+      </div>
+      <div style="color:#5a6a7a;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;">Per Saluran Penjualan</div>
+      <div style="background:#f6f9fc;border-radius:16px;padding:6px 24px;">
+        ${Object.entries(bySal).sort((a,b)=>b[1]-a[1]).map(([sal,v],i,arr)=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;${i<arr.length-1?'border-bottom:1px solid #e7ecf1;':''}">
+            <div style="color:#1a2433;font-size:14.5px;font-weight:600;">${sal}</div>
+            <div style="color:#5a6a7a;font-size:14.5px;">${v.toLocaleString('id-ID')} Kg</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+const SHARE_CARDS = [
+  { key:'stok',      title:'Ringkasan Stok Komoditas',   sub:'Posisi stok terkini seluruh gudang',            body:cardStokKomoditas,   icon:'ti-package',           menuLabel:'Ringkasan Stok Komoditas' },
+  { key:'pengadaan', title:'Kuantum Pengadaan',          sub:'Realisasi pengadaan per komoditi',              body:cardKuantumPengadaan, icon:'ti-shopping-cart',    menuLabel:'Kuantum Pengadaan per Komoditi' },
+  { key:'banpang',   title:'Penyaluran Bantuan Pangan',  sub:'Alokasi Juli–September 2026 (Tahap 2)',         body:cardBanpangTahap2,   icon:'ti-truck-delivery',    menuLabel:'Persentase Penyaluran Banpang (Jul–Sep)' },
+  { key:'sphp',      title:'Rekap Penyaluran SPHP',      sub:'Per kabupaten & saluran penjualan',             body:cardRekapSPHP,      icon:'ti-building-store',    menuLabel:'Rekap Penyaluran SPHP' },
+];
+
+async function renderShareCard(def){
+  const card = document.createElement('div');
+  card.style.cssText = 'position:fixed;left:-99999px;top:0;width:1080px;height:1280px;background:#ffffff;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
+  card.innerHTML = shareCardHeader(def.title, def.sub)
+    + `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;">${def.body()}</div>`
+    + shareCardFooter();
+  document.body.appendChild(card);
+  try{
+    const canvas = await html2canvas(card, {scale:1, backgroundColor:'#ffffff', useCORS:true, width:1080, height:1280});
+    return canvas.toDataURL('image/jpeg', 0.92);
+  } finally {
+    document.body.removeChild(card);
+  }
+}
+
+function triggerDownload(dataUrl, filename){
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// ---- Dropdown menu: bangun daftar pilihan ----
+function populateJPGMenu(){
+  const menu = document.getElementById('jpgDropdownMenu');
+  if(menu.dataset.built) return;
+  const itemsHTML = SHARE_CARDS.map((def,i)=>`
+    <div class="dropdown-item" onclick="downloadSingleCard('${def.key}')">
+      <span class="dd-num">${i+1}</span>
+      <i class="ti ${def.icon}" aria-hidden="true"></i>
+      <span>${def.menuLabel}</span>
+    </div>`).join('');
+  menu.innerHTML = `
+    <div class="dropdown-item dropdown-item-all" onclick="downloadAllCards()">
+      <i class="ti ti-download" aria-hidden="true"></i>
+      <span>Unduh Semua (4 file)</span>
+    </div>
+    ${itemsHTML}`;
+  menu.dataset.built = '1';
+}
+
+function toggleJPGMenu(evt){
+  evt.stopPropagation();
+  populateJPGMenu();
+  document.getElementById('jpgDropdownMenu').classList.toggle('open');
+}
+
+document.addEventListener('click', function(evt){
+  const wrap = document.getElementById('jpgDropdownWrap');
+  if(wrap && !wrap.contains(evt.target)){
+    document.getElementById('jpgDropdownMenu').classList.remove('open');
+  }
+});
+
+async function downloadSingleCard(key){
+  document.getElementById('jpgDropdownMenu').classList.remove('open');
+  const btn = document.getElementById('btnJPG');
+  const original = btn.innerHTML;
+  const def = SHARE_CARDS.find(d => d.key === key);
+  if(!def) return;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> Membuat...';
+  try{
+    const dataUrl = await renderShareCard(def);
+    const tgl = new Date().toISOString().slice(0,10);
+    triggerDownload(dataUrl, `${def.key}_BULOG_ToliToli_${tgl}.jpg`);
+  }catch(err){
+    alert('Gagal membuat JPG: ' + err.message);
+    console.error(err);
+  }finally{
+    btn.disabled = false; btn.innerHTML = original;
+  }
+}
+
+async function downloadAllCards(){
+  document.getElementById('jpgDropdownMenu').classList.remove('open');
+  const btn = document.getElementById('btnJPG');
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  const tgl = new Date().toISOString().slice(0,10);
+  try{
+    for(let i=0; i<SHARE_CARDS.length; i++){
+      const def = SHARE_CARDS[i];
+      btn.innerHTML = `<i class="ti ti-loader-2" aria-hidden="true"></i> Membuat ${i+1}/${SHARE_CARDS.length}...`;
+      const dataUrl = await renderShareCard(def);
+      triggerDownload(dataUrl, `${i+1}_${def.key}_BULOG_ToliToli_${tgl}.jpg`);
+      await new Promise(r => setTimeout(r, 700)); // jeda agar browser tidak memblokir unduhan beruntun
+    }
+  }catch(err){
+    alert('Gagal membuat JPG: ' + err.message);
+    console.error(err);
+  }finally{
+    btn.disabled = false; btn.innerHTML = original;
+  }
+}
+
+// ---- 2. UNDUH PPT (ringkasan otomatis dari data dashboard) ----
+const BULOG_LOGO_B64 = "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";
+const BUMN_LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAAfQAAABZCAYAAADII9YOAABJeElEQVR42u19eXxeZZX/95znue+bpC0thSYpFFAsbZIi6lRl9Dea4gYug4q8SQqURQV0dFxmVMY1fUfH0XFBBpehlE2BtnlFxEFcGKRBRnApLtg0LRWsA22TlqVtmuS99z7n/P547putSZs3SVnM/X4+l9L05i7n3nu+55znLFRT33wDc+Z8dZEDwWB6QaDYp6T7AdpJwBZV3apk2o3T3+3Ysmb3wJ65nEGhIAB0ys7uj+lq6pubmTNry34GCkc2MBKH3+3qXJdDY6NFe3s8yYsyQMHVLG76CdvsG1QiB5T1Xjhia5yLz+ruXHtr6XhTJrPWVsaSJYSmpsFjXtM2D4ylEPdqkHkB4BYDPA+KmSDMhKIPQA+gu8H8JwgeAcv9cPF9ePd52waO09ZmsDGnyJOUdU0jf6+1lXHMokUIzN9BsRSg50P1RBDNBnAEoAFA+0DogWIHmDbDyVZY3A3N/gEXvf2pYcfO5QRE+qz5alQJhQIPewarvz8Lpn8JFKdBsRjEi6C6AKQzoDobRDGU9oF0L0APQ/EnMH6HWNohe7fi0kujMY+dIkWKccFO8/tnEM0motkEPgbEf0NQqLhPidHHauqa7wbRf/f39v10T6Hw1BDCm1piTzEeFiG0DVH0N9xwFFB5OiI5E4RGENWisgoAAXEEiACqfmOaAaIZYK6BsUvABETRByHowTVr74OxP4DDHWg6++FBgt6oyOflkMYFVgJN5K/p6sIpsPomKM4E5G8QZLKwFnACOAdo6ZoAMM8B0RwwL4C1L4MoEBZbodE2XLv2TgjuQCa8E01N+weu6dlAcm1tBkQOgMNVvwkQbH0NlN4MDk+H0kJkswxmIHaAOH+/IgCRAVMWREfD2BNhzOsQR4CGRZg5D+K6wg+g7ocgegCAA0BobaVDPoMUKVKkhD7U3YACilihA16QYeJjyZjzVHFeRaVuq6xvWR1r8ZrdnYUdQz3ZVH5PE4k0kUMTHK5dcxysfTcEFyGbPQ4ZAsIQcDHQ1+efBxFBlUBEpUcMFYVzQBTJgDFnzExksq8H8+vR1/dvuOGWm+Ci1WhqeuAQJEpoa0uMizxw/XdfDcV7ADkbVVUBYgeERSAMFWEoIBAUBH85/ppEFKoAkSIMNblugyB4HoLMxRB3MfqxGdeuWw3qXY2mpqcGjIhnguRaWxkrVyqIHK74zhGYFSwHHr4UmYqXwFogCoEoAor9AoUOeQb+nr1x5e/ZxTqwD3EWmcxLYe1L0dubx3Vt/w2h/8K7cj9CPq/PyghFihTPWg81BfmNGD60bDwHiEocOZXIMdsTiIPPWqr4TW3dOR9esCBX6ck8Z1LxPR1k3uSwevUsXPfdfwH4AWQrPwPm49DbK+jd7xBHg4RIZJLIC414zJ7gS/sQEcQp+nod9vc4AEcgm30viO/D6rVfx7VrjkNTk0OrMlRpuFcOoKnJYdXNS3DtmjWArkdldjlUA/T0OBT7BKo6cD5Q6Xpo2Hvnf8ZDrtsbAft7HPr7BUFmMapmfAk089e4bt3FaFVP5m1t5ml/Bvm8J9XrC8txROUvUFH5X8hkXoKwKNjf4wYNJeIRz2CUex6yj6qiWBT09DioErIVZ8LSHbi+8CNcc/OpaGpyIFK0aqqrUqRICX0SRO/Xs41qLOqimIiOIcNfjWbZ9pr6llM9qbfyCKWVYmoCJ97Da2pyWH3jqxHM+Tkqsv8OY47Gvn0OUaQg4gFyntgjHiR4cYqefQ5ABjNmvA9kfoNr1p6PPHkia23lAWJTANe1fQyZ4FeonNECEcL+/Q6ADhD4RN+JASMAjCgS9O6PYcxCZCtW4XnfvROr156MpiYHfZoIrmRQXf3thbiu7b8RBDfD8hL09TmE/TJgkExcl9CQYwB9vQ5xrMhkzoAJfo4b2r6Aq66qQp6efkMmRYqU0P8quZ1BsKpOVWLHbF5GoLuq65o+BORL6+kpqU8VWlsZROo9wraPI6j4KYx9kffGYwXzJEj8IETKbKCi6OuNwVyNbPYGXF9Yja98pRL5vKCpyeFb1x+LGwp3IFvxRSiq0Ns7hMin/B1gABZRJOjrE2Szr0EmWI9r1l4EIoGOiB5MtUHbqn5Z4aqb3oFM1XpUVL4FxaIgCmWI4TLFZ00MtL4+B5EAFVWXITPnTlx14wvR1ORSUk+RIiX0KdM2AIxK7ADMMCZ7eXV989eRy5mE1FN5TgWZ+7ByBte2XYeKqs/DuSyK/TI5b7ysZ2zhnKBYdKisehfmPe+HuKZtHq5teyGqZrSjovIM9PXGEHe4iPzA75SI0bffQfQoVFZei2vXfg40kI0/1edPEtJIcM3aD6Gy8rsAHYveHuffceKn4VMzUFX09MTIVrwS2ezPsOrm1/hlkNY09ydFipTQpwwGUFWJYsPZ91U/aG464YQLKnz2VeqpTxiqPqv5S9+egR65BTNmXIj9PXGyHs1P+7dBZLBvr0OQOQ2QX0D1TtjMC9Czz4HIHn7j4oBAkYHEgv6iw4yZn8Tqtd/EypU+QW/q3jt/vHxecO3aPCoqL4eLBXEkIH56vWO//GDR1+tAfDSy2dux6sa3Ip+PU089RYqU0KfWiwGsShhbEzT3VxZX5dDEQCulpD5BMgeAtrYM5ma/jaqZb0HPvvgZIc5hXwgb9O4XBJmFsKYG/X0C5meQTIihwti/P8bMme/FCQ1fSULRU0Pqpez9a9Z8EtnKz6DYLxChZ8CgGm7IxJEAWolsxTpcu/b0NPyeIkVK6IcDViSK2WZW3FPPX/Jr6rk0Ua48NvfNRIgU+9zXMaPqLPT2eDJ/VphuxIgjQRzrM0psQz1XwKJ3f4yqqg9h9ZpPDCH1yZC5Scj8EmQrPoewKMPK/57xZxALiLJgswbXty1Nwu+pDkuRIiX0KYVRFzlm++Hq+pbzkpK2VLbjJpKkYczqm9+DiqqLfcY4mWfdt/JsILbhUQ2Dvn6HTCaPq9vOmFT2e2urfwY3tL0Cxl6BOC7VyT977pmIEUUONjgSgtW4qm12IofUeE6RIiX0qVM1gJCqKoOuOLp++UlDStpSHJRIkkzq69peDBt8KcmgTpctxuupi/PeusUq3HxbDQAt22stEeJ1t86Bc6thbQWce3YmeRIZFPtjzJjxYpj4cuTzgkIh/c5SpEgJfUo1DUNFiO1cC3d52nRmnIbQypXAVVcFELkcmcxMuDitFijXaw1Dh4rK49Db+zkQKZYsobKfQz4vcMXLUDWzAf397lmxtDD2PVvs3++QrbggXU9PkWI4oWvSZHqablBMXV92VgmFKHhzTR3lkvX0VNGMhbY2BuUFZs6FqKxchr4+N4WZ1ApVBSBJy9FnvnVo6Tqm+nqIGf19giC4EKvbXlFW6N3X/AuuL5wCaz6A/n6ZUjI/XPesSaKe4j9wxRVZ5HKSRnVSTHdYQAMiwyDHoOn3PfhG7r6ZO0gnW2NLAAkIIODjJ5zQ+P1t2wrF9DUbVdETiASrV88C9KNwTkFTopAl2SysLfV19wNCREq93s3TeJ+aXI/PmGf2pe4igDgF4JJ3jifx1hFEBBUVFlHvpwG8CStXlncMF38MVTOr0Lt/KrxzgYoCxDCGwDw4KMc5N+BMTGZ9nohRLAqqqk4BVy8H0fXPmgE2KVI8Y4Su2CXitquqA6ZXv2RSGAUqiTCbbcaqOKjGiaU/YWVjVGIhkzmlb0bNOwDcVBqTmr5uQ+DXPR0w61xUVZyEvr7JeoY+IzubZdiA0bsfiOOnAPSDkIHiCMyYYSEC9PcDqnLYw8qqDswGFZUGqkBfXz/U9QDqoFQJa49ARYVFMQSi0E2K5IiM7/8evAHXtDXiXU3thyQ4Ve+dX3fji0H2LPT3TS6Lv2S8BIFBJusH1MTRPoj0QtUAmIGKikoY45+Bc25SxhVBETuF4MO46gdtyP19H6AEpINcUkxTQp8V771sX9XRn5xug9c4eEr7n6wMstlgjnN6nCBqZGgLcXAyVKDqZOLeOilACuV3A7gJhUKp4UyqaEqqOJcTtLYyWN/lwySTIk5BEDCIgbC4AcViG0jvhTWPoh97IJiJqrga+/a/HJbOBvPrYANGsd8dHm9dAZCgstIgLPaiv++/Qfo9OLcRhN2INMTMYA7C+HnQ3tdCZDkqq05EWAScm7ihoSrIZi3i3ksAtI/DqEqm0dnzUVVVif37YmDCpYICNoxs1qCv9y8QWQfnfopYH4FzTwAuQBAchf7eOpA9E0RnoarqCPT1TaI0jgyioiBbeQps8fUgus0bMUiN5xTTk9C3bv1xEcB0DgvvAbANwL0LFuS+6mbqCiG0MgfHJC1eJ6LwWSUCgU6tXtRySveWtX/wGe/5lNABoLUUbr/pb8H8YhT7J14epepQWWnQX/wzNGpFvGcNLr00GuUZPwbgtwCuwqq1p0M1j6oZpyYh5qkjdd/VDshkGWF4CxSfw0VNvxtlzycBPALgblx33ZdR1IsB8ylkMkf4kasTIHVV42XpXo+rb6tB01u7ErLUUfYlEDm0tc1Gj7wVYRETNmBVBUGGEcf96Ov7InqLV+IfL3h8lD27AWwCcCtWt30B/cVPIJM5H1Hkx8lO5B1QKIxRFMMmALdh48b0G0sxfQkd0z6RpJWADkIOeLRQ6AOw6ui65vUk8Tpi+2J10USUK0Hh2ASVqsW3AvgDGtcz2iHpKwcA6xmAwJizUVllsb9nYp6hqveCi+E9MFiBC1r+AgADGc8bNypWrvQKfuVKwpIlhI0bFZe0/ARfabsHR/VfhYrKFejvm5rwu6qCWWEto7/303j3OZ875PUASGadfwlXt7UDroBM5niERQVxed8mESGOBZVV89DX9yYA16GAZGnjAO/c/3yPvBpVlSei2DexiJSIIpNlqHRBZDne3XL3OO95M4ALcO2aX8NmvwbEBJHyDTsiQlgkQF6Ha66Zh3e9a9eYRkyKFNOA0Kf5i594zYWEiJdeYndvWLVlXkPujSy4i9k2+HX1iSh8BYj+DgDQvt6lSbiJjFcuc1iphGvXvQKxw4SMSh9eZvQX78e+4t/jgyv24u67LU47zQ1bN87nhzyMkg3XavHPTX0Azsc1bRlUVjZPwRq+nw4XBIywz5O5KmPlShzyelQJqzZYXPzSX+GqG98Cyv4UNlMLF/vxpOURnICZQLTME3rh4PsbaoQxgE/cK7d+XWEtIPIEwr634ZIV9+Puuy2WLXMgOtQzYCxZQmhq+jpW3ayorPj64Ez1st4HTsatVqMoLwfww8H8jBQpphfSet+RSnnDqghotLs6CjvJyYWqbn/iKZVn+BBY1UEVpxxTt+Iov66edrRCa6v3nq6+8ViA6hGFgJb9HgqMJUTRE5Dihfjgir1oazM47bR4XM8pn4+T5iuEPrwb/cU/IptlqE48gqKqqKhk9Pd/F+8853Novdsby/n8oY9JpLj0pRHuvtvi0vMehIsvTgh2InkXjDgiAC9Da1sGhSY3Sic1QlNTab74/0McY0IGK5PCGIJE/4hLVtyPq64KcNpp8bi8Yz+OVnDVVQEuOecbCItXobJqos9AEAQAm1enKixFSugpRqA9BnJm55a2X4vqNcyWoGWHywkqIKJaaLjY/6gplXcp5Mq2AUEwx5erlRlmVVVUZAkqX8e7V2xGa6stu1zJj2hlvL+pB4JPQpK174lErFQVbBhh/z4E+KT/4XopO+x72mkx2tTgXctvhwu/h8pKmgDBEaIYUHkBnu+OA+BD3SONKkCxN66ByiK4uPz2qaoOmQpGGN2Ndy6/GW1tBpdeGpdtQG/f7vuxs1mJ/t4dsJYnVK8uCqieAgDpOnqKlNBTjECDT1Um/rqLo94kcapMRaFCzHCkxwMAcqlUsXFjQhx8wpBQb3nkaaxBb++TYF6VENHEPOvScI93N/0Acbgh8dInQAYqqKgEYncrLli+BW1tZlye+agoJMaguQJhhGQZoJxr8nX3xmYQB8cPM6IGsNL/EQQ1ID4iWbsu02xI6vvZ/Ocwgi4XXk6Mi5p2QvTbyFaU/zyJCM4BhOfjuusqkM9L2t89RUroKYZqGgGA3ZvWPETAfUkDszLJB0JkQcoLAQAPP5zK+5hjEg9dT0JgJ0ICgmwWUPwMFzY9hpUraeLkOewbuM0bGFT+sYgJcQgwvgdVGjRaJmRk+PPPwq8QhZ0IMuWH3VUdggzA7vjhRlQpSpKUq7n4eFRW2aThDpVxfJ/4V+x7DPGT93hjNTfxZ7BkiUKVoHwbwmJcdi6DKsH3DJoHrZg3alQiRYqU0Kc5Ghs9ixN+Q2RQfr2018XKOhcAMHNmGgrcvt3LQHjuBNMxFcYAJL8AQFi2bHLv8JIlmpDCBoQhAC2vhM1ntjPCsBcS/C4Js0/GwFC0thKamkIQNiRGT5keayIjoTkAgGXLxvr850ywf5J4g4E6cPHFTyTtYyf+budyfnkisFsQRd2wtjwvneA774FmQExVqrhSpISeYmx9QfJYspQ5QaufvJJpr04JHSuTNqhSBZWJNOQjxBGgvAOAYv36yV3Oxpx/JsY8nsw7L98j9u1c92F/35M+uLNSp+a7pN2gpG1qeSaBvyaVg5ObyJwJF7kQAKc7pkSPlN4B2bMfRHvAXP4BfGvZDBiZ5D1LP7UUKaGnGEU/CvdP6vdVbCrFAUJPhEJZPxZHy687dg5Q2j/Mw57s9cTYA1U3gbVkn0yn6MEpC3oH2W4SGFiWoMcTY0HLviYAMFxxiP2ykyNi3jNVnxgAwkUX9QPYnxgx5S4zKKwluMgTemlZIUWKlNBTDFNb0NpkWU8nJmTyij5Ninv2QpxOKmysStiyZWpJRGRyx9PDPZvhWTbNiQiTGviSIkVK6H/FaF8mAFRBJ01sWVQVICjRUwCAh49M5Z0iRYoUKVJCf7rtfSCvcxeeewSgrxFx8ONVy3PuVQWq+D8AwMzN6Rp6ihQpUqQ4LEjXdsdEjoGCy9jw7WQyx6pMoP0rgaEORsn3GE+T4lKkeJajlYGOEWH7Bi2VsR5CZ4xSIVEQDFuqG7JPDkBh5L8fysnI8RjHH+XfJorSMZ9GWYy5zygyyOUYB3Q0Hu91pYQ+TSMXDXrU4jNnqZpP0MTGeypAJOL6xcifBl+6FClSPHsxGVIouLL2KQwl6nHpGD3IOXR853+WymLcBg0UhULapz8l9HIt9Lyz3PJl5mCRuomMs1QlNqQiHbs6Gh5OPpCU0FOkeNZ+93mZX9/8VYVpAJwfKU2mQlTv6N605grkcuZAMvG/N/dFuWMzkfkGtDRuWQVkKgj62R0da+4FgLkn5Y7NWP6mj/QJALuV1Xxue+d3HvdOxBiJOsl5qxc1v5WNeSfU9XtyMwEovnznprZ7auub3gTYD/jrnvCQISWChfCnd3TevKG2vvnrRHyiqiTjiE0FILfu3LT2v0r3PZosjn3h2xe4OPPNJGlSAVUiDpy4f+3ubLsfAOY35I4XNZcTNOubOfl9EMef37GlcO8oxycAenTdufMt6btU3YuJUOFlZlThIu2n93U/srYLE5uBkBL6XxEIaCU/4jQfA8D8uubPgoNLVKKJzctWEpBhRXwfkBc0Nlq0t8epqFOkePZCQKcbm21QiQAF2GaBsOcpAFegu3vMDHrqs7Ng+a2+o6T6VFqbQRT23QTgXgAgzswkpjNLfENkIXHxxSeccMEbt217XgjkRyei5LyGtYFsxZnqQoAA4gAayR0A7iHQSWQrTlcJMZmySSKGo75vAdgApdPJVixEIgsyGbiopwvAfx0Yih+E68/Mokzw94PXoSC2IO2/HsD9AKBhZiZl9Cyi0sBPL4+Y5EZvxHTQ8AhGKy1Y0FERI/4+28qXq8QDvM2cQRTv/5Qn85yZ+kjFc4rQWxmN66d3clx7ewzkFe2QeSfkam2l/RKMPU8lEgBmYl+GGkgMIvoeAKA6XT9PkeJZb9mT7lMXOdXYQQF1bEDYf8jfYxFV7YNKBlCFQuDIMBAO20c0THSKqsZCNrusr6Lv60D+3Ycy+hVUhL+2GOL7AWrp+IQ+kShUid1glGCADRmUsKsO8KDqyIgAQQlMzAPH3OtlEQmUFCADPrQsmEVEoiiJFHjrRpUZFI6QV49qVImkKxAwfJ8hEQpGIe+imU3/zjb7con6QxAMFI6MzUTR/rbuznX/NnrUYNoRel7QjmmfTDBvYfMLKOBmBt4DNsephDLx0JUKsSWRuPMoknu7gFLyS4oUKZ7FUCUmhhnwkwlGx1sNpDAgmAHaJBg9cGSyKRE6CFbjYmyD7Ltq6nK/7WovfOOgpK5KIBgIFJQcv9SYSVHJNpPRAcYe+mvxYLdBGmBdMJsD4gHMjFg0M3A/XhZJSAEGMu7KKAMvt8T9BkOGy0IBQxiQl9/nAHn55YZ5dc1vYLYfVBc5EDKJjs04iR8p9vVf6u9spU73ZU1b3dB8DhO/kkRCBdN0+WpBqgpkSDEPRMcqdCmzzUIdVGIHkJn4CUgBZlJa27GpEI6+9pYiRYo0JAAjLnZEma/Oa8j9fld74d5ywsZEyXhdkg0S9l2hkAgqCekyQBBAlzObY1UlWc+2LBp3IpLblDUDSdieSFXYsMFDXok94yPrCGjQY+pWHOUQXa2AAkKJflVViUysF+zZdttTXmY07XWsJdW3G1t1tmhx2jVZIvJmtKoA4uCtP+XJkTkUxKwSdscIVwEACml2e4oUKcYiLSEQZYzatXNfeO7fPvHgTY+OO3wsvrvhjo7CvUjW6keiZnHzy0B8LFQESkrGMLv4Vzs2r/2XsQ+cMyB6hqOKOQbyzmnT5WwrjldX9PlMiphtYF3c96mdDxV+7qMahTQ/CYAloEfi0KmLXRIumlZQJOErv85kJt2HWyHExoi4Vbs7b93hLcd86p2nSJFiLE5niDgywbFBFK5ZuPAfX7d1a8dg1td4sHRpgBNPlOH12Ucy8KSADkx+ViAD5AwW7rPYOmsIGXYT0P6M66uGjTAdKIQ19c3NzMGKweRkFTIZ61zxzq7mhv9ARxr9HEboCmIiGJAP/6QimRSbCxlr1EVb+/sqvuI/yDaZtJGQIkWKv26/gmDUhbGx2b/roe6vAIX3l1UZM3PmKPXZrQqsEqBZR/dlCg7HNhK2/tgNjxg8cyVfqmAgZzo6GuKjXtJyDPXha1BJQu0QIsMq8fYoCt+JfF58JANpBDRB2vp1Kj9K9SEqJf3Unm03POVDRpS+bClSpBhbb/hxfQoiK3EYEwfvq65rvgTt7TFyuenlZBH3+vyBvAR9+CaZoFZFkjnL7JcAXPyuJ7be+mgS/UyTjVNCPyxwZDNWXPStrk3r1k33esgUKVIclMaFOIBCb1GV3xJnyDejgVERx2SunLe4+ZUoFNzCx06ZPqTO+tJ5dc1vqFncdAuxeatKKD77HWCbtc5F/75zS+HH3tBJ9etIpI1lpubrFOKMVRfezzPmfMSXXlBqOaZIkWJMpUE+K3c3G/60insA4KyPHjsishnDfGP1yS2v2PrHubumg2uu6sBkPsNJsZVKrIO17Oxc1P8f3ZsbPp2UsqX6NfXQDwsEZFgkfkBFl+/YsKoXWDltWw+mSJFinIzuW7vU7vjjmk7V6P3Ehv2yHbGKc8T2+eywpqGhwzcAw19/GZKKi8VFkboowrD1fAWRPupD7A2a6teU0A+jpW0Aja/r2rzuz8AlQbqukyJFinH5paAIaOWuTYVr1YVfIhsYKGIfeg9jMpnTnnD0FSAvqvRXr6+JjWUTBMQ2SLrh+HRtKLOt/GZNXdO/AXmZdrkFKaE/fTJUiYUo+Nfa+qZXA6ui0ccCpkiR4rlgn0+xGz6O4/lZDzs72/5FXPgTMoGFqgPIahzGHFS8v7au+Sxi2fmM9wqhw9lVlCASbxAX/VjUbSayhMH2tCRxf8wm84l5i1rO8Bn9qZ5NCf1wvIUQENORgLmxZnHz83yyRmsq2xQpnnt83jf0b8knPutQvxbYyJf/+l+hQY+Txld21p6cr1g8XyX+M7E1pSQ5kVgUdLWS+TtxkTw95cUFR4r+5C4GwtukNAdJB7exftMRBRhWq0sEVQg4OojghYihop/r6lz3xq6mxQ2i8VeIA4bCDXjqqmpY//Ooxe+chRyAtCY4JfTDwOmlNa/jwFi1cOEZ2UGyT5EixXOH0LFr4LMlkPrOqjWedNvdgd90BwEgF9s5xMaTcMJ8EAEcdo/vxMsEyHHXw7d2g12TqoQD6lmFiWkuQS9OHFaa8kjCMCPGe75KupdAgwNdoFDBCRhz/drLQolqQGZoHhGpqopETx3aO9IM0Mro6KCuTes+IhLeR8YaAA6AUXHCNnuS5f15FAoOuVzKYSmhHxYYdVHMJvv6fcHsD/h19PRlS5HiuYFkHCjrX3wbcyigDHVKoPoFJ+WOBVrpgG+6wQ8XIcWbvDqlJGGLWcT1SKDbyvGK0dhod25s+zXi+JIkSc6XZunAdJXDr1Ma/bhWAm1FaXBKIgswL5570vnH+h1HhLyXHskAlFXPZLaAlsLlBFXd6xSPHJLQiRXIS8NGH4UQ1veqSnHAoiCwuMgxmQ/V1i1vTEPvKaEfRkddWV0kAH28+qRzTgQKkobeU6R4DiCXuKcO6xPvl/y0EhViOzcy/ClvpHvSRWOjzzzvKITzGnILic0/qsaa6FQhYgVhy66N6x4uSwe0t8dobLQ7HyrcIBJ9jWxg/bi0pzHal4x6VpafKpSS+RakosIczLW2+IkBWWCILDasiuYvWl6n4HeLREjqx4XYKKC/f+KhwmPjJd+OJXDI5cyujW2/F+c+SyYwiYFAUCE/eES+sWBBrnLAuU8BJh8ictN6U7iBUNnkGJ2hqsyZI9m6jyMtrUiR4rmBpK6ZKoL/ERc+RIY50QlGJRRi857a+uWXL2jIzUV7e+xbsualuq7l9ax8OxHP8S1KvTsKMqTQbwNQLN1RngfZ3u6AnFlQNftjLi7+jEzGJrrq6ZQFwWR+phJvIbIYbHoTCpP5h9q65VeccMIFc4Ahsqhvfq0avYOZqwZk4T19gur1Q7z4Mq6jlbtnzv4PceEDPvSuAiJWFzu22SVRFT7hDYs0GgoAFkpVxIGBigFNNyNnyP2qQNUp/CKVmcQhWSUSBZ9T25C7fGdHvmPck5NSpEjxTEGBnOn6w437a+ta/g1kr4e62HuZPluLOPhQ5OTs2vqW36kgJNJjQTiVyMJ758SAxsSBFVd8yGnftQAIG56U8q+loBs2IJrXkDtXNL6fyZygGsvTEnIfIoua+pYvMttrNI6jxOP2sjDBB/or+99aW9/yB1UtEtExAF5JZEqyIKjGZALr4vCBLqM3TUAWCnQwNhQiV9d0MYn8cqDRDBGLixyZ4LLaRU0/2Lml7ddpd07AKvNXnPR/j5wT5enD6ESs6uKZIK4l4AVK+H9MXAdioxIlvYMnFMYhqArboEqcfBjAxch10PApSClSpHgWuukOyJmdnWtvqK1vWca28kKJ+6JkCiOrRI7ZLACZBWz82GWVGAnRElQjMjYQcb0gWvF45w/2eZKZ0PhkAXJmV0dh59H171hByP4PYAzg9OlpMONl0XWyu6Hmwb7XGlt1jri+yDs7A7I4AWROYBpVFjGxtSKuz5FejI5COLFBKgWHXM7sLrQ9UFvf9GU2Ff8icTEGkfUrG0EgSt9qaMi9sqOjobwJdX+NhN7VseZXAH413T/l+fPfUiWzZ55GkMvIBK9ScQBkYh8PKUEcALxp9osumLOncMNT0/1FS5HiOULqAoBmRvPe06O7lG32IlUHFeegUFWJFZKkmit5/UAAwbLNBiLRDoU7v3tT2y+TyNzwElYdCJ07KIbWWY9OZo2Ndnf7LT+vrmt6nzEVV6sT30GNkCTujWP4EyXLiv7ceujzDpFFAehqyF1U6/pDNtkLvSxigdIwWQBKNFwWVlz0qEIu3N3Z9sBglNLLgoiV1JWWPXVwG+V+CgUBcoaq5nxWeve8iYw9RZ0LQWRE4iKbzNLdcfFjQP5z091L98kM09WDzA3+745CoRc78EMAP5xf1/JxEP0rwGZIt6JyGJ1VnTDbYyqj/tfvAQpobDTjHoWYIkWKZwoKgLZuvbII4J01Dct/DsVHmG0DEUNVEmUw2MSMiCAujMVFhUji/OObC5uTSWDDiEWFmSxlfNWZGjIB1EUzDno17e0OjY22u71tde3iphdzUPU+qPOszAHIxZlx3NERFAQGDgYKsA0gUf/M8coCHYVwJ3BRTX3zvQD/E3PQQMQ8mix8zlrU5yS6RSJZuWvruj+NJgtxMMjwzGR9Hj6KbuFk1PtRANixYVXvvMXN7zWk7WwzGVUFwY/+NkH2szVLzvnfro033z2dSd0CeZm24eDCCDsWOQYadEdn/t+rG5r+wmquT9bFUDapKwnArMCZAApor0698xQpnkOkDoC6OtZchxMa11RXHXMGkzsNIg0AqhUUEOkeKG1zpPcZlXt3dBY2JJ7CCELJKwCYwD0lMb4DKAMkBM0I631D9xn1Wnz9O+/c3Pb+mvrm35LyKxUaEMSS8mZP/Muk1J1m5HkBtGlU/IOqxCBVF2mGhP537N8bQxab1l2DhWfcWJ2ZczopvQqiLyHgKCWtgOBJELqgdLeB+8n2zYXNB5NFbPEkq7uORLKlhGQisSB92OvmkcsUvlnXrs35X1TXN58BR2+HxlXeEoAQBwGcWwJgPVCYviH39Nsd+uIWksYRjba7o+2mmrrmBcz2CwPrQmU56cpQAQQvbWjIZTo6CiHSsHuKFM8lUlfkcgaFQn838H347SAohdbzbjQPs/uPa7sAnH+Q8x38WkqkClxz4C6jJt0qAHR1rvvC2IceV7KuP39jo0X7j4vdwA/gtwnLYnfnTTsAvLO868oLAOretO4uAHcd4npTQk9Rehl82UhX57ov1ixufivb4BUqsUNZ2e9Eqg5EWPQEsBBAh29MkU8JPUWK5woKiZGfy7GP6LXJQJMTgIBWQuN69p7ueMhxZE36yvGtg5d0Uy5nhnuv+XFMHhurDr7Myhu/ZEgD3dkGR5hOkSzGdT86WMs+0ovPT/spbCmhH8LCY3BeVX6E8pvwEPwkNnaKkzyhd6TND1KkeC7qg0IpbEwj9ERe0Y5Dha0PQqL5iRgYZWJKS2Z1jGuYAlmMWwgufSVHR1qMf4iXZoY7er1K3ElkqOzmMwpHbECK4wAMtFRMkSJFihQpUkJ/OpHLma1bryyC6B5ikyS6levoM4jo2FSYKVKkSJEiJfRnCt3dpaqMP0/sAD4HTqFHABjokZwiRYoUKVKkhP6MCIl3q6pv5zABqJIfp3qYygNp/Ek14z+mLxCdhNBcus6VIsVfByi9/+cG0qS48RAy5Ajf3jDpsVTu28AID34C6plQcmapCI5wNIDx1JSOAz5zVUGzaBIJo4aomL45KZ5zyOUMuhsIWJ/8YBnQ3qEHJGI1Ng7Xnb5WXMf95Ta2muHnwIjM8JxB49DrOAiqq9U7CwXB5LO8fT+OUr6Pv6/B66nuUJ9lP86EtknJqZXRCJ4yOQ3DaMcaRQY+Y99r2VyO0d1NvqfIWLIe5ZqxHuU1FRvjnsYhu5TQD/WheEY+boKmQMmt7/EvdzcN49vCgIfd43dVKs8YVAIECj0auCQA8hEmV+tOALSm5rwZhOgo3yRvItekiGPal75AKZ5zOCCDewwDeXQFPd5vT9Gejw9+joKbkG0+UNZWbga5EnJN7O9/tHOP/NlAnfnBzzMpOeXFk+5hkNOYv1RqUVs6bvtB3o3ROtKN55oPpYMnek8poY/j425loPNvVQXJXOCyHo5CAdGdo/+zr6OM4fZZ1RhgW16rWWLfc54W1dQ9tbirExsnV+ueY6AgmBufDPDxfvpcWdOdFGAWF0fMtGfoPaZI8SyHN2brmz4G8ImkGvpAFSqV9L6ujrbrkiYzbu7Cc48IbPxRMM2CqhLs7l4Kv7W3o/DEwcnKk0X1yS2nsKNLFFqEAGBUKPR73ZvW3ZXL5UyhUHDVDU3nkvIrIegHK4/xtTkQdavQHoU86Jz94xOFm/YOIZtxeuytDJCgALegITc3cnwKkb4JZI5VyFxSCpSwB6q7oLif2Ny9c1N+29jnUQJIZ7/wnCMrI/mIAjNAqkymOxPs/9a239/21HjkVNOw/OWkOH+onITl5l0b2/639CxqFjdfSMwvVWjRd+AbB4QEjAqCrNu5qe0etLYy8nkZaFHb2Giru2sbWfEGMJ8E0SOUNCLlPYB0OMX/7Nq87heezP29lo5Ru7jpHWA+A6q9Xv+TJUjXzhfq5wZ6Goz9TAiA1ta1XKCElwPoB5RAxKToZ+3/0vbO7z9+sGOkhH7Ql3ylzq879yUKeplKXP6gFgJDHBySpLoDkuI88RLrdhV9kpnnqQrKNBocc5AVjf4ewB+BjonnReQAFKAKeRtz1qpEZTbTUSViArCLHHUNvccUKZ4TUL7EZqpeoBJ589RmEYV7awBch4ePZAAOFM4C8ceMqchAHMAGlbF78xF/m3vto/c3FJPa8lHee9+HgpzWm6DqfSoRwKVz9DwO4K6NG2EAOFJ6W5CZebbExYOqHVUFGFB1MEb+VFO//F5hc/mujTf+frjHOeZHb4C8O7ru7fMNKv4hVjqfDY4ntoPHh4KI/EQYlUtVXE9N/fKfqsZf7u4sJK1rwRgY+LKSAGhljCNA+i/GVjBEALboD+V0LL3k9XjLfIf8GHJKZouw6Is4M+N9KuGAnOL+vQ8D+N+GjTAdgCPGWTYz4+8PJadhYC3JfBuAe3D77QZoBZB3tXW5RuyyXyTiU4mNd8lIQUnPflWFVZefX3/Or0T18q5OWguA/DEgYDrDZma+218PfH/6qLcLD//p8zj4THsCoAsacnNj1SuNrZw1UCWtCrIZuFgeAXDVweaCpElxY6KDAFKFu4zYGijKZVpNhrQARv/kPf5RvVXatQS7ANo1pANVeaEydYDgvSeemJudWMsTeK6tjEJBqk9uqWGYi6BOvfVZrp/DgKJrx5ZFTyBNpknx3GP0JyUOY3FRUVzUL3EYg7BnmNI0sRDweLJfJFF/aEzmFdEe/haQFzQ2moMrBi4eeA7tHaHd9yX79Escxn4rRs4V+4du4qJQXRhBRQn0AmOCC4zIb2rrWlbPX/qWqqETzkYn84KrXdxytqWK3xkbfIoIx6s6kTiMXRyG4qJQXBxKHIUuLkZJx8yZhu1ZzMG9tXXNVzQ05DKezIfrC2YnUNo9KKfeyJhMY03vnq8hPx45yShyQt+IvcYlpxEy63Gu2J940WjoO5GAvMyrb14BDv6HyJyqGou4MHYuKopE/SJh0cVhqC6KVZ2A+eVs7ZrauqaveZ29tHRBPYPXE4UShzGBnjjka5fIIlLzNuJglkT94cD9SFSUuOjg6AKg0fp1/TFslfQDHgVLLwmAgqs+Kfd2YpNTiQVUvqz8dCbdZit6HxrDW1WglZJQzAYwAyi31p1YRRzb4Lj9AX8evucyl0mmvmUjoOTwH2RsjYpImeF2QEn9OHhs8IokN4H5xylSPKMwINgkemlBsNBRo1R+P79lJA5j5swF1YubP+i9p0Z7sEDWyHOoDtcvCvDAPqXzMAfGZCuGbmyCDLENAFUViSUOHSCWbeZd2jfrZ9UnnXXi6KReIvPcR2C4QETVEoeerLxLaplNhk2QbDZDbIIkZi3iIgcVYlvxgSfE/PD4F55z5GBEYNh9DF4/USAujJmDf6hd3HTpIeUEPlBOB+gkGpecRshspjHZChBVAUBHRyGaX3fOUiZzNaDWGy3EILLMQdaYigpjslk2NuPfB1KRqJjEvXu8UfBkqcR5yPWov2YaR5Szfb0DAFI9L9GZpffLAMioxgw2L59fV/2igxlpKaEfEGZvtNiwKqpd3PJStsE1vjucUtnepsKBjYLwmx0bbu9FLmdGJTdPpABpe2mKYPleMVhd7NgG/zC/vuUD/kPJ8WDP44PG2Q3QSmhvj2vrl3+S2Z6vLnKgckLtI6OW1D4Qwk+RYjqAYFRix2y/XL2o+bVAe5x881MRNVAiBlR2iAu/Lq74DXHFb7g4XKUuWqcSP0RsmYy1PrEWkLgYEQWnss3ctqAhN3c42bYyUHDz6ptXkK34ElRE1YknIiIygQGgInGnk+h2ceEtKtG9KvIEsTUgZp9PBJK4P2KbfV0xdtcAKwm5Q7a3NipOwPY/59c3v2rSchpmbA2RUxxdWZLTgVt8pYv6vgXWX5V+Uch9kslkIRJ7MiWoaqgSrold/yedK16uLr4LIEcmMGyyWReH23hP7+cBoKPyyEk4LjkDkFaf/I5TAHqVSkwDDiRRiXuEjDUO7If7jCFnPw99OvcYL5FOAUgmA0ltffMbAbqeCEeqSvmT1gaiZiAqTQXqHqPta1JqJiTtkLCfmCuShavyPGwoq8ZCZK6orWs5cmfn2vzAx1t6+IWR99ygyT1zbd3yLxKZj6k4N0FDT8Fk1IX7mczPB4+fIsU0oXQVImbD1nx77gvPPfWJwk2PHnoNe5zfFjFB5JGdnWv/cTRCqF7s3syGVxIHL1GJBESBumJENntyFPVfDeTf4b9rv2Zesyj3fFK+0k+SVCTROCE2LBJ9D8B/dHXu3AAMrtVWn9xSoy5aoeA8kamCOgVR4Em94u01dZsv6yoU/h1LLwmwAXIQOSmxzYjyjfMacqfuKhR2TlxOQ9txk4DYqLotXZ1rPjDeI9TWn3UCFK9XiTUhUoUiVriWrk2FW4fuO7/unKWQ6OPK9hQA/7Rjx+29QCtj5vpJ6zqO7blsM9YvLZBV1V6o7CI2J/jJnTGYkJv9ogta9xRueAqjJMfZKW7c/9zDkGYv1SedcyJb/UdA309EVtWVH3YeSm5x+GSkdNtgSGU0jvbhk10d+a01dS0/I7ZvVI0EKNtDJiigcMrGrqypW34qRL/ctSX/swMa2gz5+7xFLWcYpo+Ssa9RiTQh84kYMEJkWRDe2bXp5m1TpMhSpHgOUTqxinNkgmOCKFqzcOEZr9t6LiLkp2ZsskKDYd5sAfBVJHnXvRk/OGrxmXdbrvoRc/D/Bkk9dGyDs+bXtbx+R+faO7H0yAAb4GC4lTiYrS50IDKACnHAIvFnuzat/cxwZ8FXziTjX798zOLmXwjzDwEzGxAFkVUXCgGXHbe45Yb/27BqxzjkFBsTHE9ObsbSS07HiR2CwgTkRKM21bK+n0A3jdqds5A4NYUGAvIxYE8gY2eqxH4uO1tSF23s7izc6pdfAZz4pKBQkB2dN28AcLYfJZtMn0NegMaJRrsJKLijFp85S0EtKt5+YrYQF/4SggIb801Rgao44sz8ymLfmXuAb4+WHGerTzrnRGVXy4ZjqE47T51Z5qjQiVAsU8gb2GTmiAsxgZKtkeRmhKK7H+9cu92T5EHWxhvXs69dlO8A+qbya7+HRQUgEjs2wRuVojNq65rvFsJdEPqjQnfDKtmIjlbmFynktcT0aiKD8jPaD1A3BCiR8o0DIaFCquNTTCsoCEZdGBub/bt9mH0F8vn3DFH+kwwBjDnpDFh6SfD4hlX75jfkzlGhBwGeBd8KCwCrIP4nAHdiw6ro2PrlJznFcpWo5JE64sCoi/+nq3PtZ3xJWDf5MdLJFLXSJTTkgu0d635RW9/8AeLg2+rEL8+pOraZ2aHrvxQ+ZfzgXjWRFRfGbLOn1e7f8+WdhcIHp0pO8HISjF3elTTi8caRKGcNKBljqwQVgHjOvIbczF0bVvUASpi5zC9NooOBhqSPwBQ4Lbkco1BwlivfxGyPT5IOyYf8cU9/1qytiMPLCZyFSkwABLQcwLexbJmgfXjBuiXrPmM4c4G6KJ7MuulzFwGRMb78W2NIHDr/ktNkjBtScQKHbyRPjQ7a99V3AKIo3ntHgNmbme0iVTcZgjUlgiYTvMYSv0ZZoBIDQkAQwHe+8z/zEQGazLN3RJbVhRud0Z8AoCGzklOkmCYeOlMShrYShzHb7KU1dbkHu9oL30iSvw7fEtSGVREaG+2O9sJfauqabjIm+15JdLpqTCA0Vr/wnBO7H7z54Vj1DWyCzGCujBJUVEi/4L9dYGiofRgRdhQioJV3bsJN1XWdlxm2S1RjARGpz7R/A6ArAVJVoQNVGAHEPFROZDIfqK5rerC7vW110llucnLyXvu4Z6Oz4kmIo8TxIlWnxPZ5Ru0dNQ3LP9LVQb9CO2LfJCZZwiyUPPNJorQsqTg/MdkAAouLIjD9aM+DNz9ZWd98D7N5vTglkVhBdNoxi89dvD2f34xh5YLDwqta+v9ptanEonEYq0QOqpoYNRMnc4UjDljh7urasvbuUgLKIX8LOX5i64/3Evg/4Wu5JwsDQFViJ3EYJ5ZfYh9HI35Gk0yOVAIxCfC1XR2FnjS7PcU08smF2EIV96q43xEHfswywaqLHFHw1aPrm14NtMdoOMwOkw8vE5G5fbARFgBRZziopFCWeb7DGYPxPBUiy6rxNiX5ZcIyctA7blzvPVPCD4itr40BWCUmVXpR9QvPfT4AqAY0XE4GULlbxf12UE5qVCJhtlfU1Lecivb2uGFjGXLSURwv1eDIpbnZs1/45iNnv+itc0Zug8nCbQIAvcY9LJAdIFa/Jk+kEiuReRWp3ldT37J+fl3Lh6pfmFQM+ChJuXlOo8B7+PMacgsBWlYKtxNZUpXfd1Ud8QAAEuFbBvxLVccmk3XkVvjo7vBQPw8SCskQq2YabQNlD2byDwgKAqm4UJVbyyM1HyKiPfuuFxd1JGGDyVqAhMEyHDPkvof+bLK3LMSWxYW/OyLe+x1/ztQ7TzGNKN1HdnuI7bkq0puoVQWEiChjwDcdt7jlGO/dHkb4qJiqSIdIHMHXwcITp4Gy1iZ/P2FANSkpiKHKHeM2xpN1aSbzW1UHkJpB55gqETtP6N7rHWL1GyhoL0t0zqCcqKQ2qwi0tvrklpqOjoYywu7DlomNSgwo/U2212ysjGc9WBlW/nH4VrFx/iJ7kt99JQE5s7ej8AQRXccmw1CKk2dKKpEAYGbbCBtczlFmU01d823V9cvfNvjsWyfRyMsnK7Pw2WwyVVD1DhYzlOg2bFgVAdAgwz+UONwPJgMCQWIQdPmCBbnKwXX84YRO03ibyk/bEQcMuKu6O9fcl2SUyvgVQ4537Li9l0g/4he/eNxhozIInqZWmbGqqiiZj27d+uNi6p2nmJacDhy1s+OmDtX4XUTGd5TzrZkdc7AgYrkJuRx7Bj28uUqRs0+AsHfwSydKSPOo5PufOTinYcCr3TV+wyH5U7Q7aT3Ng8Y9g5wcVfrrcCkpAMzbseV7ndDoH4jtMDkR2+exk28PWBrjyemiA7PpiZAB8bGjb+YYB82MdKTU2s9L3L+ebTYDn2AcD0hGYqdx5ECUYZM50xh7a2398tvmNeRqE/0+sSqoQkGw8IwsoOdDXUk7s8ZhZGN3e+KB28cevOlREN1NZBUKVXVCHJwYVvEbUBoaM4LQU0z6m1YhNlYk7GTN5L3l1lamp+p7x+/ctO5HqvHVxNbg4O0Cn+mbdsTWwLlvdW+6+X/GubyQIsVfI6fHAKirs22tSPx5NhkLRVxKkmNTsazmQboSIDV8eEPvZLJKingkz6iqBVrJN7HREX4ulZ2MFjuR4cfxjaWIqeIgejIClHZ2Fm4QF315uJyimE3FG2rqNn8Vkx0JrTL2RqwjrbGuP9y4P9u7441Oil8GUT/bjCWynJC7+vp+VXWR89eZOZOF75o//y1VAICenjJJ3Ts+tcHs17AJ6pPyQSK2pKoPbj+m+49AzmBXNQOtrMCt8JO+CEoCIiWDCwDo0PLglNCn5msWIiZR6VXVi7Z3fufxwRe8XKxUoJXDon5UXPhb4sBCn42kro44Y50Lf+mM/EuyHpR65immtSJobGy0XZ2LP+3i8A62GQtVV0r+MrbivbWLW84m0u2TTls5GKHTkzMVmO298BJnEYhoD5AXIuwZeX6Czhs/FyXkEdCRRD5VZ4BP1IEM/ByH4cQ5nPgbG21X546Piyve6UldHQiJnDIfPGbx8r+H1W10qNzkUb14FVX0KUbfiOJROnaCtm1r7+/qWPtRIF4qLvyCqOsAIEPIXZIcKytxMTQ226Bzqr4IQH372HL4fEAW5/lCAxIoCcBQoht9KL3g0FEIgbxkLd8qEj4OYgNSVo0JoNPnN+SOT6IEnBL6lMXbWEFMqvqh7s62+31G60QzIL0R8OTDhT2geIWKe4yYp2I9fSrhiIxRiR91whf6tbdBazdFiukKX0SUV4P+88WFW4kDM5j8FasyrlZHr1UXTXDmwiG9Pgoos5CYKwaINhkqAvVEq4Iun1FNiecpALBw4cIzsqUQ9EFP45tkEYnW+0Q3KjkcJKIRxfpnz+dmbH3Qs5iA9pgcnyMS/dlHIwfl5FiuJYdXi8R6cDkNZXwVYgMFbQhc5iQmV2dYF4/cFsyYs9nvP0xHJ0lurbyzo9Cxc9Paj3dFT/0NBKc6V8yLui3JNSYyhRWJVZXOOabubUd1dLSVkR/RyigU3FGLW45R4M2iMQBlEKxK6Bi67ZjF5y6uqWs6ubYh11BT37KkT9xcAH8kYs8Roo5NUCXCy5NnT0A6bW2yXO6HmBtrJA4/3t257upkrN8kayn9KL+uTYWN8xblWtjY7zPbo9Q594yXFiocGWPUyRNOw+bHt9zSOTB2MEWKac/oywSo5u2dhcdrFzWdI0bWE7gCUKgKEWiOAp/2S780tWvpjd2EdqhAX2c4KJXgGsDXfKvg5wkZ/QzA61Fyo8UpEZ+0l+csBvBgMkbZHfwe25VIz/DZ9CBAldhCnevYPvPIhz3VRqo6hrraMN8BObNjy5rd1XW5cxjBXQBnB+XERyvkkySu1P50DD4fuobuQ/4g7Xv0oW8/NtavbB+baJPR063se4P8uLgT+A2A38xdeO5XgyD+ErO9xDegIfLl9HRkrJWLALpv/M/J9x3JkDSBs7N9+eBA2TCD6LtCDgSmUsqlEVIoJMmENyAVX0yBFWhs/Ara/fNKPfRJeKkgIiLDItEnujrXfQHImamrvy44IGd2bSncC5GzVaSL2JghyRrPBGJiY1R0O8i9fdfmW35RGvKQvg4pUgz5dhsb7c4tbb8mRO8hLiXJQX2/cVhMecw9Z9DeHh95Ym42lC9UiZOyNVViVkA3ds86YpNX+nInNBZPxAAUwhwExPpRAJqU141OoksvCYC8zK9/x6tA5tV+rDQMlITIkELvSbKzQWOG3IfLqbuzcJ/T6L0HyokC0ASMHp8jQMmcCj5wO5gjBUWug0q9QYBWxtJLgie23rSXq3o+rBI/6pMeS546k5CU5xi3tzsgZ4RoBSBDJK0ChRuyxUM2L5eB5VdilViITUPN7ppXeZnlTOqhT8RHVXVkrFXR0Gn0vu7OttWHh9g8qXdtXrd+fl3uzQp7M5nMIpUwBtRMuYU/9i2Lj0RkrLrwQXE4r3tL2x9SMk+RYkylHQONduemwndqFje/xATZD0tcjEFUapxC5SseUNJ4ZRSP2c9kyGbMVWSC49WF4sc9IgbYEuhybFgVYeklwY4NVz1QU7f8J8YEbxSJYh8+DoXZnlddl7uju6OwZsBIWHokY+ZmHSCiDauiuSfljhXYq5mYVOPEKwaLC4sQWl22nBob7a72wg019c0vNpz9kLjJyQkAoXGZQU8PYWb3KEZFUrvt5TaQaFBTd97JvOeph3cUCn6UbWOjRXuHYkO3ekNmO6BU9GqXNIluRCy0pwzDi4GCm7+I/laJX6LivEEEgMgwmeCghp5vBhZ5uSgp2DCcXATgbuTSkHv5Xjlg2Gatc9EmiPxD9+a29YeX2Dyp7+gsbJi78O2vDQJczhycDXVQkXjSjXAOabzAERsLYiCObtSM/efuTTd2p2SeIsUh2cohlzNdhXX/VLO4ZYkJMm+QeOKTDAkUjd4atR21JzXXq8UXiO2ZAyFc1ZhMYMWFG2bF1Wt9C9OVvsUpteRF3RlJHbgCIFVRJntTbV3Lomw2e8W239/wFDYMTcjNmep6XsbgbxCbxb5OmxjQmE2FdXHxhu4ta/9QdgvX9pKc5CPVdcVTrMm8RtzhkNOBckPSaa1mUdPXmPEemTPr4eojmj/XvXndmmHH2NAOWdx0BjE/z7cFVyIyqirbHVU9ghEd28bmcwAFQJhWGA5I4jAGwGAmUXkIrnh70vp7hCEy8LPnEfFZUFGf8R4DhDOPW9xyzP8V1m5PCX18pCYgMHFgVCJ1rrh6v+NP9GxZt/vpITZP6k9sLTwKIFe9uPmDbPgyssF8dZEf1UrKU+exq5+JzGTYWCvO/R9c+G87N7dd5f+9ldM18xQpxqE7fEkRkXPnOcKvmc0JvkSpnJA7kapAocdX1zd/cIiOZyKZA+WXKvQ1zJkKlVAGyJwDq+K6Wfi8rVuvLAJz2fcgB3dtWvvLmsVNnzNB5afFFSMAQYnY2QQr+8P+d9fUtbQTsE2UeonlGID+loj/hkAYSubEgZW4fyMLfxIAo71aJyanvKDYco7Lxr9mNseNS07DZ9UPyKmmvuUDY9X7E5GQchYi63duXvubeXXNb2C2H1R1YOJ6WHtTTX3Lh1SxhpS2CklgQEsVeA8RjKoqlISMsSrxDx7ffO2+hQvPyPo+HIdS5QU3f9HyoxXubSIxfB98P9gKrv+rgzp2dCxdeknwWO/eR0FcDRWoJD30pf8dAK5MCX3M6BbEB3zIkLEG6qAuvouc5nc+tO7nAyGpp81L9TXqwErt3kxX1Cxuvk0lvIyIV7C1M1QcVJ0MZq6Wu0anA79LZBhsoBLvc3F0beDclx59qPDY4PpTOkUtRYrxwSe47txa2FVd19Si4PUAD5DnuJ1OFRDzAib7tRHkBFX1Mxm8V0sAYjKezGONm3ZvKYxMXFW/lNf2mdr65oVsKpaLK4qvtwaLi4TZLCBjzwUInBSvqDqoOFWfDAyoxmwy1rl4G6K4eeefbtntPdWJjE32cup+ZG1XzUm5s5XsPeOT07DqH/aJYnwisb1i7F9RcCYL17//I2hs/B130Q3ecdNIEVsowBy8DKCXQQUMLtkuUBVAScDGigufJJHLAdDWzKxx3LP3sgXyVjbZmuR5cTJ2ukfE3onGVotdHYzR5qvv+Qtv2LCqWFPffBeTaVER/7xVFEznALlvJusUpYp7TNO56OSbGCVESMQEMgYEwMU94qJ7VPSr3VvW3TWEyOXpDznnBcgjWVf/M4D3HlPXfLnE8fvBdBZxcCyIAU/ug4bJwMs04p5LHwFARJbJmGSNRv4PEn3PGb1y18Z1fxq85yn1yv21EZX73vn7YT4cJXLit2TqUjnXQzgcRo4OXlNZx/f7qx5cRv7fy38GA/urHoY7nuh7oVOivwhDO5Do4J+jyVhl4E86WM+JgkNjq+1uz98/v67p/TDZq1Wi2M/PIPF9LIb/Pg2ce+A8SQJ4OOw9ECKBgohgQDDEFgRmJ/FvgPDC3Z23bBzF8VCgIMjlzM7CunOr65ZvMmz+lZghEvknKxKrFLX0wJOKHt/LjMBETGQCFhf+LyRe0fWnWx4Zch4eomaGvL8H3ueBcmq0Xe2FX1Uvanq/CQ6U0wHPgkgOkBOg6sKDfC8Ua0xWDULsqmaCfhvAx9gEGREf8VQXxUlugC9Vk+R9JCUygVGRWAgXdm8pPAK0Muatl0G9qkO+V02MjqUlnUtgnA+IJElwQmyNILq/+6GbH8ZDYGCMxOfGRoutIFJ8F8Dy0jNRiZSUXzq/Tl9kAWSILIOEn7Ycq2cVl5f+42cFqN8eg+pGkP5URW9JyDPZsZWe+XBzyVvvoO2d67YA+MD8Rcv/VTh8HTGfpYpTSLGQ2Bj4QtEBy3Tg+yzdjjqISKzqHlJxf2DFd61xP3t0U+GJQSL3M5en+CYyCDKMsMgDLafHpbaVEQRA2De10SU2BKYsrC2Pp0rXUwwrp57cKECQYTBnYcpYTnQuiyADMAeH2NMf35T5DEQYQQZAb+YwfI9ZBBlGHJX7XsA/h/7JZY8rKr0+9INNfClWMTv8VI5Apf1cxudvxdmDHrc9HwONdkdn2+rauuaT2FZ8zJcgaYbIQhGOeFaaJbZM5DLD9PKIdWWiUjdnhUos4mSDanRNZX/XDdu2tfcfJIpYGjGK7s41n62ty90jMB8j4HQygfH2oAzrGUOUBP5UoIpO1fhKemrf9Tt33N472jKcqhApVxJbBom/T40OISefTNi9pW11TX3zEmOyH1J1gCRyotCOsOIyRIeW04h3JSC2IBdl0FEIdwKXzWtouds4988gvI5MYEpckNiJBCImNsnr7zapxh/s3lS4c3CEaiMPXM/AcwOILFSk6oTdRbMNiOYtanols301VJFk9YPIgCTyLW9zOUKhMJZsHAA4lp8aFz7CtuL5yTsEb1wVP2qJaLNI+AAgocr0Gp/qB99inwI9ALoItNlBN5pYfrtza2HX8FBJU1Kb+WzphlYKe/txfjsKa3YDWAtg7byG3EzDVO8ULyYni4lxnIocQURHwMfL9hLTPohuU9LNpPR7zdpN3X+4cf/g8Q8bkZcM2U709x6L2IVANP73jlh8hj92Te0FcT8kvg9FsSBV6Dg9dO8hGKg+iu2LpubdKB2H3V/Qt/+3ENcPF4/fgCGK0dtbAcUjAIBdy0a/LmP+D/29D5T9DMAO/b0ZELYCAJYsmcJvQn6HYn+EKI4HpoWNO8omBIu9iWLUiekE/FIkfopEYpCquCjDSg8CAGbOVwAIXDZSpl+qxHPJz1wOoPjtoY/e7gDwzs51l9XWt+wD+HTAGXVRlpQeBYDKJNSqRA+Ki54ncCEOopeJ6CmFPk7QrXDBT7rmP/rbwWSuQ+a6JFGNnNnZWWgH0F5T33IqJHq7Kl4B0hNJUeNHsOoeVdpJcPcrmZ/E0nPH45t+sG/IeQ7wiGMgZND9Km42QWOVMKNEvxuvnLo2rftwbV3TUyD7upKcWHwZeUlORLRZXfSAlsFfRHDqooyK+Fr1hlxmV8faHwP4cc3i5mWq4VtA9GooTiLCHCicQvao4pcA7hCKr9+1qdAz7L4HBtbQZnHR/YArqhArxQak22bM6BUAsKwNCnoAGodQsBIT4r72LqvrcOix0wqAd3UUeuYtaloBcR+AxseqkkCLBOiR/x/N08klpg5sMQAAAABJRU5ErkJggg==";
+
+function pptAddHeader(slide, title, pageNum, NAVY, GOLD){
+  // logos, top-left
+  slide.addImage({ data: "image/png;base64,"+BUMN_LOGO_B64, x:0.4, y:0.28, w:1.15, h:0.205 });
+  slide.addImage({ data: "image/png;base64,"+BULOG_LOGO_B64, x:1.75, y:0.22, w:1.05, h:0.324 });
+  // thin decorative bar under logos
+  slide.addShape('rect', { x:0, y:0.78, w:13.33, h:0.05, fill:{color:NAVY}, line:{type:'none'} });
+  slide.addShape('rect', { x:0, y:0.78, w:1.9, h:0.05, fill:{color:GOLD}, line:{type:'none'} });
+  // slide title, top-right
+  slide.addText(title, { x:5.5, y:0.28, w:7.4, h:0.5, fontSize:18, bold:true, color:NAVY, align:'right', valign:'middle' });
+  // footer page badge, bottom-right
+  slide.addShape('roundRect', { x:12.55, y:7.08, w:0.55, h:0.32, rectRadius:0.06, fill:{color:NAVY}, line:{type:'none'} });
+  slide.addShape('roundRect', { x:12.42, y:7.08, w:0.22, h:0.32, rectRadius:0.06, fill:{color:GOLD}, line:{type:'none'} });
+  slide.addText(String(pageNum), { x:12.55, y:7.08, w:0.55, h:0.32, fontSize:11, bold:true, color:'FFFFFF', align:'center', valign:'middle' });
+}
+
+async function downloadPPT(){
+  const btn = document.getElementById('btnPPT');
+  const original = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> Memproses...';
+  try{
+    const pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    const NAVY = '1A4F86', GOLD = 'F0AA26', GRAY = '5a6a7a';
+    const tglHariIni = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+    // Slide 1 - Cover (mengikuti Template Powerpoint BULOG)
+    let s1 = pptx.addSlide();
+    s1.background = { color: 'FFFFFF' };
+    s1.addImage({ data: "image/png;base64,"+BUMN_LOGO_B64, x:0.45, y:0.4, w:1.7, h:0.303 });
+    s1.addImage({ data: "image/png;base64,"+BULOG_LOGO_B64, x:11.0, y:0.35, w:1.85, h:0.571 });
+    s1.addText('Monitoring Stok & Distribusi', { x:5.6, y:2.85, w:7.3, h:1.3, fontSize:34, bold:true, color:NAVY, align:'right', valign:'bottom' });
+    s1.addText('Perum BULOG Kantor Cabang Toli-Toli', { x:5.6, y:4.15, w:7.3, h:0.5, fontSize:16, bold:true, color:NAVY, align:'right' });
+    s1.addText('Kanwil Sulawesi Tengah  •  Per tanggal ' + tglHariIni, { x:5.6, y:4.6, w:7.3, h:0.4, fontSize:13, color:GRAY, align:'right' });
+    s1.addShape('roundRect', { x:9.9, y:6.85, w:3.43, h:0.6, rectRadius:0.08, fill:{color:NAVY}, line:{type:'none'} });
+    s1.addShape('roundRect', { x:9.55, y:6.85, w:0.65, h:0.6, rectRadius:0.08, fill:{color:GOLD}, line:{type:'none'} });
+    s1.addText('Mengantarkan Kebaikan', { x:9.9, y:6.85, w:3.43, h:0.6, fontSize:14, bold:true, color:'FFFFFF', align:'center', valign:'middle' });
+
+    // Slide 2 - Ringkasan Stok & Pengadaan
+    let s2 = pptx.addSlide();
+    pptAddHeader(s2, 'Ringkasan Stok & Pengadaan', 2, NAVY, GOLD);
+    const cards = [
+      ['Beras Medium', '3.576.512 kg', ''],
+      ['Beras Premium', '2.390 kg', ''],
+      ['Jagung', '229.560 kg', ''],
+      ['Minyak Goreng', '14.999 liter', ''],
+    ];
+    let cx = 0.5;
+    cards.forEach(c=>{
+      s2.addShape('roundRect', { x:cx, y:1.15, w:2.9, h:1.5, rectRadius:0.08, fill:{color:'F0F4F8'}, line:{type:'none'} });
+      s2.addText(c[0], { x:cx+0.2, y:1.3, w:2.5, h:0.35, fontSize:11, color:GRAY });
+      s2.addText(c[1], { x:cx+0.2, y:1.65, w:2.5, h:0.5, fontSize:18, bold:true, color:'1a2433' });
+      if(c[2]) s2.addText(c[2], { x:cx+0.2, y:2.2, w:2.5, h:0.3, fontSize:11, color:GRAY });
+      cx += 3.1;
+    });
+
+    s2.addText('Kuantum Pengadaan per Komoditi', { x:0.5, y:2.95, w:8, h:0.4, fontSize:14, bold:true, color:NAVY });
+    const komoditiEntries = Object.entries(komoditiVol).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    let kx = 0.5;
+    komoditiEntries.forEach((entry,i)=>{
+      const [nama, vol] = entry;
+      const namaRapi = nama.charAt(0)+nama.slice(1).toLowerCase();
+      s2.addShape('roundRect', { x:kx, y:3.4, w:2.75, h:1.05, rectRadius:0.08, fill:{color:'F0F4F8'}, line:{type:'none'} });
+      s2.addText(namaRapi, { x:kx+0.2, y:3.51, w:2.35, h:0.5, fontSize:11, color:GRAY, valign:'top' });
+      s2.addText(vol.toLocaleString('id-ID')+' Kg', { x:kx+0.2, y:3.9, w:2.35, h:0.4, fontSize:15, bold:true, color:'1a2433' });
+      kx += 3.0;
+    });
+    const rows = [
+      [{text:'Program',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Realisasi (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+      ...Object.entries(jenisTotal).map(([nama,kg])=>[nama, kg.toLocaleString('id-ID')]),
+    ];
+    s2.addText('Realisasi Distribusi per Program (2026)', { x:0.5, y:4.7, w:8, h:0.4, fontSize:14, bold:true, color:NAVY });
+    s2.addTable(rows, { x:0.5, y:5.15, w:6, colW:[4,2], fontSize:12, border:{type:'solid', color:'DDE3EA', pt:1} });
+
+    // Slide 3 - Rekap Pemasok Teratas
+    let s3 = pptx.addSlide();
+    pptAddHeader(s3, 'Pengadaan — Pemasok Teratas', 3, NAVY, GOLD);
+    const top5 = pemasokList.slice(0,5);
+    const supRows = [
+      [{text:'Nama Pemasok',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Gudang',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Jumlah PO',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Volume (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Nominal',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+      ...top5.map(p=>[p.nama, [...p.gudang].join(', '), String(p.po), p.vol.toLocaleString('id-ID'), fmtRp(p.nom)])
+    ];
+    s3.addTable(supRows, { x:0.5, y:1.15, w:12.3, colW:[3.6,2.6,1.8,2.2,2.1], fontSize:11, border:{type:'solid', color:'DDE3EA', pt:1} });
+    s3.addText('Total keseluruhan: ' + totalPO + ' PO, ' + fmtKg(totalVol) + ', senilai ' + fmtRp(totalNom), { x:0.5, y:4.95, w:12, h:0.4, fontSize:12, italic:true, color:GRAY });
+
+    // Slide 4 - Bantuan Pangan Tahap 1: Pagu vs Realisasi per Kabupaten + sorotan kecamatan
+    let s4 = pptx.addSlide();
+    pptAddHeader(s4, 'Bantuan Pangan Tahap 1 (Alokasi Feb-Mar 2026)', 4, NAVY, GOLD);
+    const banpangByKab = {};
+    banpangData.forEach(r=>{
+      if(!banpangByKab[r.kab]) banpangByKab[r.kab] = {paguBeras:0,terimaBeras:0,paguMigor:0,terimaMigor:0};
+      banpangByKab[r.kab].paguBeras += r.paguBeras;
+      banpangByKab[r.kab].terimaBeras += r.terimaBeras;
+      banpangByKab[r.kab].paguMigor += r.paguMigor;
+      banpangByKab[r.kab].terimaMigor += r.terimaMigor;
+    });
+    const banpangKabRows = [
+      [{text:'Kabupaten',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Pagu Beras (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Diterima Beras (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'% Beras',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+      ...Object.entries(banpangByKab).map(([kab,v])=>[kab, v.paguBeras.toLocaleString('id-ID'), v.terimaBeras.toLocaleString('id-ID'), (v.terimaBeras/v.paguBeras*100).toFixed(1)+'%']),
+      [{text:'Total',options:{bold:true}},{text:banpangTotal.paguBeras.toLocaleString('id-ID'),options:{bold:true}},{text:banpangTotal.terimaBeras.toLocaleString('id-ID'),options:{bold:true}},{text:pctBerasTotal.toFixed(1)+'%',options:{bold:true}}],
+    ];
+    s4.addTable(banpangKabRows, { x:0.5, y:1.15, w:8, colW:[2.5,2,2,1.5], fontSize:12, border:{type:'solid', color:'DDE3EA', pt:1} });
+
+    const kecLow = banpangData.filter(r=>(r.terimaBeras/r.paguBeras*100)<85).sort((a,b)=>(a.terimaBeras/a.paguBeras)-(b.terimaBeras/b.paguBeras));
+    s4.addText('Kecamatan Perlu Perhatian (realisasi < 85%)', { x:0.5, y:3.4, w:8, h:0.4, fontSize:14, bold:true, color:NAVY });
+    if(kecLow.length){
+      const lowRows = [
+        [{text:'Kecamatan',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Kabupaten',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'% Beras',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+        ...kecLow.map(r=>[r.kec, r.kab, (r.terimaBeras/r.paguBeras*100).toFixed(1)+'%'])
+      ];
+      s4.addTable(lowRows, { x:0.5, y:3.85, w:6, colW:[2.5,2,1.5], fontSize:11, border:{type:'solid', color:'DDE3EA', pt:1} });
+    } else {
+      s4.addText('Tidak ada kecamatan di bawah 85% realisasi.', { x:0.5, y:3.85, w:8, h:0.4, fontSize:12, italic:true, color:GRAY });
+    }
+    s4.addText(`${banpangData.length} kecamatan terpantau dengan data pagu resmi dari Power BI.`, { x:0.5, y:6.7, w:11, h:0.4, fontSize:11, italic:true, color:GRAY });
+
+    // Slide 5 - Bantuan Pangan Tahap 2: Status Alokasi
+    let s5 = pptx.addSlide();
+    pptAddHeader(s5, 'Bantuan Pangan Tahap 2 (Alokasi Jul-Sep 2026)', 5, NAVY, GOLD);
+    const tahap2ByKab = {};
+    tahap2Data.forEach(r=>{
+      if(!tahap2ByKab[r.kab]) tahap2ByKab[r.kab] = {pbp:0,pagu:0};
+      tahap2ByKab[r.kab].pbp += r.jumlahPbp;
+      tahap2ByKab[r.kab].pagu += r.paguBeras;
+    });
+    const tahap2Rows = [
+      [{text:'Kabupaten',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Jumlah PBP',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Pagu Beras (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Status',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+      ...Object.entries(tahap2ByKab).map(([kab,v])=>[kab, v.pbp.toLocaleString('id-ID'), v.pagu.toLocaleString('id-ID'), 'Belum tersalur']),
+      [{text:'Total',options:{bold:true}},{text:tahap2Total.pbp.toLocaleString('id-ID'),options:{bold:true}},{text:tahap2Total.pagu.toLocaleString('id-ID'),options:{bold:true}},{text:'0%',options:{bold:true}}],
+    ];
+    s5.addTable(tahap2Rows, { x:0.5, y:1.15, w:8.5, colW:[2.5,2,2.5,1.5], fontSize:12, border:{type:'solid', color:'DDE3EA', pt:1} });
+    s5.addText('Tahap 2 masih pada status pagu/alokasi — realisasi penyaluran belum berjalan (0%) di seluruh 21 kecamatan.', { x:0.5, y:3.6, w:11.5, h:0.5, fontSize:12, italic:true, color:GRAY });
+
+    // Slide 6 - SPHP: Realisasi per Kabupaten & Saluran
+    let s6 = pptx.addSlide();
+    pptAddHeader(s6, 'SPHP — Realisasi per Kabupaten & Saluran', 6, NAVY, GOLD);
+    const sphpRows = [
+      [{text:'Kabupaten',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Saluran Penjualan',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Realisasi (Kg)',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}},{text:'Transaksi',options:{bold:true,fill:{color:NAVY},color:'FFFFFF'}}],
+      ...sphpData.map(r=>[r.kab, r.saluran, r.kuantum.toLocaleString('id-ID'), String(r.transaksi)]),
+      [{text:'Total',options:{bold:true}},{text:'',options:{bold:true}},{text:sphpTotal.toLocaleString('id-ID'),options:{bold:true}},{text:String(sphpTransTotal),options:{bold:true}}],
+    ];
+    s6.addTable(sphpRows, { x:0.5, y:1.15, w:9, colW:[2.3,3.2,2,1.5], fontSize:12, border:{type:'solid', color:'DDE3EA', pt:1} });
+    s6.addText('Sumber: data transaksi SPHP riil (198 outlet RPK/Pengecer/Instansi). Granularitas kecamatan & data pagu belum tersedia.', { x:0.5, y:4.6, w:11.5, h:0.5, fontSize:12, italic:true, color:GRAY });
+
+    const namaFile = `Presentasi_Dashboard_BULOG_ToliToli_${new Date().toISOString().slice(0,10)}.pptx`;
+    await pptx.writeFile({ fileName: namaFile });
+  }catch(err){
+    alert('Gagal membuat PPT: ' + err.message);
+    console.error(err);
+  }finally{
+    btn.disabled = false; btn.innerHTML = original;
+  }
+}
+
+</script>
+</body>
+</html>
