@@ -27,6 +27,12 @@
   .steps ol{margin:6px 0 0;padding-left:20px}
   .hide{display:none}
   .wait{color:var(--mute);font-size:14px;margin-top:12px}
+  html.on,html.on body{height:100%;overflow:hidden;padding:0;display:block;background:#fff}
+  html.on .card{display:none}
+  #frame{position:fixed;inset:0;overflow:hidden;background:#F2F4F8;padding-top:env(safe-area-inset-top);display:none}
+  html.on #frame{display:block}
+  #frame iframe{border:0;display:block;width:1px;min-width:100%;height:100%}
+  #frame .load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -35,7 +41,6 @@
   <h1>POP Tolis</h1>
   <p class="sub">Aplikasi tugas Pengadaan &amp; Operasi<br>Perum BULOG Kancab Toli-Toli</p>
   <a class="btn" id="go" href="#">Buka aplikasi</a>
-  <p class="wait hide" id="wait">Membuka aplikasi…</p>
   <div class="steps" id="steps">
     <b>Pasang di layar utama HP</b>
     <ol id="ios" class="hide">
@@ -52,22 +57,30 @@
     </ol>
   </div>
 </div>
+<div id="frame"><div class="load" id="load">Membuka aplikasi…</div></div>
 <script>
 {
   const APP_URL = 'https://script.google.com/macros/s/AKfycby5ZGOXrP1-_jo14eUT1CEBV15oBuBKGg7f7j0sG7J66jmblW1sqCusV0e2G2HpBrcF/exec';
   const go = document.getElementById('go');
   go.href = APP_URL;
+  function openApp(){
+    const f = document.getElementById('frame');
+    if (!f.querySelector('iframe')) {
+      const i = document.createElement('iframe');
+      i.src = APP_URL; i.title = 'POP Tolis'; i.allow = 'camera; clipboard-write';
+      i.onload = () => { document.getElementById('load').style.display = 'none'; };
+      f.appendChild(i);
+    }
+    document.documentElement.classList.add('on');
+  }
+  go.addEventListener('click', e => { e.preventDefault(); openApp(); });
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua);
   const isAndroid = /Android/.test(ua);
   const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   if (isIOS) { document.getElementById('ios').classList.remove('hide'); document.getElementById('other').classList.add('hide'); }
   else if (isAndroid) { document.getElementById('android').classList.remove('hide'); document.getElementById('other').classList.add('hide'); }
-  if (standalone) {
-    document.getElementById('steps').classList.add('hide');
-    document.getElementById('wait').classList.remove('hide');
-    location.replace(APP_URL);
-  }
+  if (standalone || /[?&]app=1/.test(location.search)) openApp();
 }
 </script>
 </body>
